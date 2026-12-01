@@ -27,7 +27,7 @@ window.COPLA_PRODUCTOS = [
     nombre: "Empanadas",
     descripcion: "Caseras, de masa tierna y relleno generoso. Del freezer al horno en minutos.",
     color: "naranja",
-    foto: "img/productos/empanadas.jpg?v=4",
+    foto: "img/productos/empanadas.jpg?v=5",
     copo: "img/copo/copo-empanada.png",
     etiqueta: "Favorita",
     // Sabores para elegir. Dejá la lista vacía [] si no hay opciones.
@@ -113,7 +113,7 @@ window.COPLA_PRODUCTOS = [
     nombre: "Chipacitos",
     descripcion: "Bien quesudos y doraditos. El mate nunca estuvo tan bien acompañado.",
     color: "amarillo",
-    foto: "img/productos/chipacitos.jpg?v=4",
+    foto: "img/productos/chipacitos.jpg?v=5",
     copo: "img/copo/copo-chipacitos.png",
     etiqueta: "",
     sabores: [],
