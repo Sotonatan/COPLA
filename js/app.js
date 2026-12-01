@@ -87,7 +87,7 @@
                   </div>
                 </div>`).join("")}
             </div>`
-          : `<label class="sabor">Sabor <select data-sabor>${p.sabores.map((s) => `<option>${escapar(s)}</option>`).join("")}</select></label>`;
+          : `<label class="sabor">Sabor <select data-sabor>${p.sabores.map((s) => `<option value="${escapar(s)}">${escapar(s)}${saborPronto(p, s) ? " (próximamente)" : ""}</option>`).join("")}</select></label>`;
       return `
         <article class="tarjeta color-${escapar(p.color || "naranja")}" data-producto="${escapar(p.id)}">
           ${p.etiqueta ? `<span class="tarjeta-etiqueta" data-sello="${escapar(p.etiqueta.toLowerCase())}">${escapar(p.etiqueta)}</span>` : ""}
@@ -153,6 +153,10 @@
           return;
         }
         const sabor = mezcla.meta ? mezcla.texto : ($("[data-sabor]", tarjeta)?.value || "");
+        if (!mezcla.meta && saborPronto(producto, sabor)) {
+          avisar(`${sabor} llega pronto: elegí otro sabor`);
+          return;
+        }
         agregar(producto.id, opcion, sabor, cant);
         $$("[data-armar-cant]", tarjeta).forEach((o) => (o.textContent = "0"));
         cant = 1;
@@ -165,6 +169,11 @@
       actualizarTarjeta(tarjeta);
     });
   }
+
+  document.addEventListener("change", (e) => {
+    const select = e.target.closest("[data-sabor]");
+    if (select) actualizarTarjeta(select.closest("[data-producto]"));
+  });
 
   function pintarProximamente() {
     const lista = window.COPLA_PROXIMAMENTE || [];
@@ -205,11 +214,19 @@
     return activa ? parseInt(activa.dataset.opcion, 10) : 0;
   }
 
+  // Sabores que se muestran pero todavía no se venden (ver "saboresPronto" en productos.js).
+  function saborPronto(producto, sabor) {
+    return (producto.saboresPronto || []).includes(sabor);
+  }
+
   function actualizarTarjeta(tarjeta) {
     const producto = PRODUCTOS.find((p) => p.id === tarjeta.dataset.producto);
     const opcion = producto.opciones[opcionElegida(tarjeta)];
     const cant = parseInt($("[data-cantidad]", tarjeta).textContent, 10) || 1;
-    $("[data-precio]", tarjeta).textContent = tienePrecio(opcion.precio) ? precioTexto(opcion.precio * cant) : precioTexto(null);
+    const pronto = saborPronto(producto, $("[data-sabor]", tarjeta)?.value || "");
+    $("[data-precio]", tarjeta).textContent = pronto ? "Próximamente"
+      : tienePrecio(opcion.precio) ? precioTexto(opcion.precio * cant) : precioTexto(null);
+    $("[data-agregar]", tarjeta).classList.toggle("pronto", pronto);
     const { meta, total } = armado(tarjeta);
     if (meta) {
       const cuenta = $("[data-armar-cuenta]", tarjeta);
