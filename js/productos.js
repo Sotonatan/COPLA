@@ -88,7 +88,7 @@ window.COPLA_PRODUCTOS = [
     foto: "img/productos/hamburguesitas.jpg?v=3",
     copo: "img/copo/copo-hamburguesa.png",
     etiqueta: "",
-    sabores: ["Lenteja", "Arvejas", "Garbanzos", "Soja", "Quinoa"],
+    sabores: ["Lenteja", "Arvejas", "Garbanzos", "Soja", "Berenjena", "Remolacha", "Zapallo"],
     // Cada bolsa se arma con los gustos que la persona elija.
     opciones: [
       { nombre: "Bolsa x6", precio: null, armar: 6 },
@@ -122,22 +122,6 @@ window.COPLA_PRODUCTOS = [
       { nombre: "Bolsa 1 kg", precio: null },
     ],
   },
-  {
-    id: "postres",
-    nombre: "Postres",
-    descripcion: "Vasitos individuales de 200 ml para darte el gusto. Elegí tu antojo.",
-    color: "lima",
-    foto: "img/productos/postres.jpg?v=3",
-    copo: "img/copo/copo-postres.png",
-    etiqueta: "",
-    conservacion: "Conservar congelado a −18 °C. Consumir antes de 60 días. Descongelar en heladera. Una vez descongelado, consumir dentro de las 48 h. No recongelar.",
-    sabores: [],
-    opciones: [
-      { nombre: "Cheesecake · 200 ml", precio: null },
-      { nombre: "Chocotorta · 200 ml", precio: null },
-      { nombre: "Tiramisú · 200 ml", precio: null },
-    ],
-  },
 ];
 
 window.COPLA_PROXIMAMENTE = [
@@ -164,5 +148,11 @@ window.COPLA_PROXIMAMENTE = [
     descripcion: "De banana bañada en chocolate, en bocados para tener en el freezer.",
     color: "lima",
     foto: "img/productos/bomboncitos.jpg",
+  },
+  {
+    nombre: "Postres",
+    descripcion: "Vasitos de 200 ml: cheesecake, chocotorta y tiramisú.",
+    color: "lima",
+    foto: "img/productos/postres.jpg?v=3",
   },
 ];
