@@ -7,7 +7,7 @@
 
    Para agregar una FOTO: subí la imagen a la carpeta
      img/productos/ y escribí su nombre en "foto".
-     Ejemplo: foto: "img/productos/empanadas.jpg"
+     Ejemplo: foto: "img/productos/empanadas.jpg?v=4"
      Si "foto" está vacío se muestra a Copo, la mascota.
 
    Para agregar un producto nuevo: copiá un bloque { ... },
@@ -27,7 +27,7 @@ window.COPLA_PRODUCTOS = [
     nombre: "Empanadas",
     descripcion: "Caseras, de masa tierna y relleno generoso. Del freezer al horno en minutos.",
     color: "naranja",
-    foto: "img/productos/empanadas.jpg?v=3",
+    foto: "img/productos/empanadas.jpg?v=4",
     copo: "img/copo/copo-empanada.png",
     etiqueta: "Favorita",
     // Sabores para elegir. Dejá la lista vacía [] si no hay opciones.
@@ -59,7 +59,7 @@ window.COPLA_PRODUCTOS = [
     nombre: "Tartines",
     descripcion: "Tartas individuales bien doradas, listas para el horno. Una porción justa para cualquier día.",
     color: "azul",
-    foto: "img/productos/tartines.jpg?v=3",
+    foto: "img/productos/tartines.jpg?v=4",
     copo: "img/copo/copo-saludo.png",
     etiqueta: "Nuevo",
     sabores: ["Atún", "Choclo", "Espinaca y queso"],
@@ -113,7 +113,7 @@ window.COPLA_PRODUCTOS = [
     nombre: "Chipacitos",
     descripcion: "Bien quesudos y doraditos. El mate nunca estuvo tan bien acompañado.",
     color: "amarillo",
-    foto: "img/productos/chipacitos.jpg?v=3",
+    foto: "img/productos/chipacitos.jpg?v=4",
     copo: "img/copo/copo-chipacitos.png",
     etiqueta: "",
     sabores: [],
