@@ -686,3 +686,44 @@ a.acceso[href]:hover { transform: translateY(-3px); box-shadow: 0 6px 0 var(--az
   padding: 8px 18px; font-weight: 500; font-size: .95rem;
 }
 .carrito-nota { margin: 0 0 8px; font-size: .82rem; font-weight: 500; }
+
+
+/* =========================================================
+   BORRADOR: portada con Copo apoyado y carta acompañada
+   ========================================================= */
+.hero.hero-portada { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: clamp(36px, 6vw, 64px); }
+.hero-portada h1 { max-width: 18ch; }
+.hero-portada .hero-bajada { margin-inline: auto; }
+.portada-logo { position: relative; width: min(860px, 100%); aspect-ratio: 860 / 340; }
+.portada-letras { position: absolute; left: 0; top: 23.5%; width: 81.4%; z-index: 1; }
+.portada-copo { position: absolute; left: 68.8%; top: 3.5%; width: 27.3%; max-width: none; transition: opacity .6s ease, transform .6s ease; }
+.portada-copo-cuerpo { z-index: 0; }
+.portada-copo-brazo { z-index: 2; transform-origin: 46.6% 49.4%; animation: copo-hola 5s ease-in-out infinite 1s; }
+@keyframes copo-hola {
+  0%, 45%, 100% { rotate: 0deg; }
+  52% { rotate: 32deg; } 60% { rotate: 20deg; } 68% { rotate: 32deg; } 76% { rotate: 20deg; } 84% { rotate: 30deg; } 92% { rotate: 0deg; }
+}
+.hero-portada.se-fue .portada-copo { opacity: 0; transform: translateY(60px) rotate(8deg); }
+.portada-sub { display: flex; align-items: center; gap: 16px; width: min(640px, 100%); margin: 6px 0 4px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; font-size: clamp(.8rem, 1.6vw, 1.05rem); }
+.portada-sub::before, .portada-sub::after { content: ""; flex: 1; height: 3px; border-radius: 3px; background: var(--crema); }
+.hero-portada .hero-copo { z-index: 0; }
+
+/* Carta en filas, con Copo al costado de cada producto */
+#grilla-productos { display: flex; flex-direction: column; gap: clamp(48px, 7vw, 88px); max-width: 980px; margin-inline: auto; }
+.fila-carta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(20px, 4vw, 56px); align-items: center; }
+.fila-carta:nth-child(even) { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); }
+.fila-carta:nth-child(even) .copo-guia { order: 2; }
+.copo-guia { justify-self: center; width: min(260px, 100%); height: auto; filter: drop-shadow(6px 8px 0 rgba(8, 76, 115, .18));
+  opacity: 0; transform: translateX(-70px) rotate(-10deg); transition: opacity .55s ease, transform .55s cubic-bezier(.2, .9, .3, 1.2); }
+.fila-carta:nth-child(even) .copo-guia { transform: translateX(70px) rotate(10deg); }
+.fila-carta.en-vista .copo-guia { opacity: 1; transform: none; }
+@media (max-width: 760px) {
+  .fila-carta, .fila-carta:nth-child(even) { grid-template-columns: 1fr; position: relative; padding-top: 70px; }
+  .fila-carta:nth-child(even) .copo-guia { order: 0; }
+  .copo-guia { position: absolute; top: 0; left: 4px; width: 104px; z-index: 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portada-copo-brazo { animation: none; }
+  .copo-guia { transition: none; opacity: 1; transform: none; }
+}
+.hero-portada .hero-copo-2 { color: var(--naranja); }

@@ -61,6 +61,26 @@
     return { total, unidades, faltanPrecios };
   }
 
+  /* ---------- Copo acompaña la carta ----------
+     Cada producto tiene su Copo al costado: aparece cuando la fila pasa
+     por el centro de la pantalla y se va cuando sale. */
+  function acompanarConCopo(grilla) {
+    const filas = $$(".fila-carta", grilla);
+    if (!("IntersectionObserver" in window)) { filas.forEach((f) => f.classList.add("en-vista")); return; }
+    const obs = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => e.target.classList.toggle("en-vista", e.isIntersecting));
+    }, { rootMargin: "-30% 0px -30% 0px" });
+    filas.forEach((f) => obs.observe(f));
+  }
+
+  // El Copo de la portada se despide al bajar.
+  (function () {
+    const portada = document.querySelector(".hero-portada");
+    if (!portada || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(([e]) => portada.classList.toggle("se-fue", e.intersectionRatio < 0.55),
+      { threshold: [0, 0.25, 0.55, 0.8, 1] }).observe(portada);
+  })();
+
   /* ---------- Tienda ---------- */
   function pintarTienda() {
     const grilla = $("#grilla-productos");
@@ -89,6 +109,8 @@
             </div>`
           : `<label class="sabor">Sabor <select data-sabor>${p.sabores.map((s) => `<option value="${escapar(s)}">${escapar(s)}${saborPronto(p, s) ? " (próximamente)" : ""}</option>`).join("")}</select></label>`;
       return `
+       <div class="fila-carta">
+        <img class="copo-guia" src="${escapar(p.copo || "img/copo/copo-saludo.png")}" alt="" loading="lazy">
         <article class="tarjeta color-${escapar(p.color || "naranja")}" data-producto="${escapar(p.id)}">
           ${p.etiqueta ? `<span class="tarjeta-etiqueta" data-sello="${escapar(p.etiqueta.toLowerCase())}">${escapar(p.etiqueta)}</span>` : ""}
           <h3>${escapar(p.nombre)}</h3>
@@ -107,8 +129,10 @@
               Agregar · <span data-precio></span>
             </button>
           </div>
-        </article>`;
+        </article>
+       </div>`;
     }).join("");
+    acompanarConCopo(grilla);
 
     $$(".tarjeta", grilla).forEach(actualizarTarjeta);
 

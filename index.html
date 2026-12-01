@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/leaflet.css?v=20261108j">
-  <link rel="stylesheet" href="css/estilos.css?v=20261201g">
+  <link rel="stylesheet" href="css/estilos.css?v=borrador1">
 </head>
 <body>
   <!-- Copo de nieve reutilizable -->
@@ -57,36 +57,20 @@
 
   <main>
     <!-- Portada -->
-    <section class="hero" id="inicio">
-      <svg class="hero-ola" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M100.0 0.0 L6.0 0.0 L6.7 2.0 L7.5 4.0 L8.1 6.0 L8.7 8.0 L9.2 10.0 L9.6 12.0 L9.9 14.0 L10.0 16.0 L10.0 18.0 L9.8 20.0 L9.5 22.0 L9.1 24.0 L8.5 26.0 L7.9 28.0 L7.2 30.0 L6.5 32.0 L5.7 34.0 L5.0 36.0 L4.3 38.0 L3.6 40.0 L3.1 42.0 L2.6 44.0 L2.3 46.0 L2.1 48.0 L2.0 50.0 L2.1 52.0 L2.3 54.0 L2.6 56.0 L3.1 58.0 L3.6 60.0 L4.3 62.0 L5.0 64.0 L5.7 66.0 L6.5 68.0 L7.2 70.0 L7.9 72.0 L8.5 74.0 L9.1 76.0 L9.5 78.0 L9.8 80.0 L10.0 82.0 L10.0 84.0 L9.9 86.0 L9.6 88.0 L9.2 90.0 L8.7 92.0 L8.1 94.0 L7.5 96.0 L6.7 98.0 L6.0 100.0 L100.0 100.0Z"/>
-      </svg>
-      <div class="hero-texto">
-        <span class="estrella" aria-hidden="true">
-          <svg class="copo-nieve"><use href="#copo-nieve"/></svg>
-        </span>
-        <p class="hero-pre">Alimentos congelados</p>
-        <h1>Frescura que <em>abraza</em>, sabores que nos unen</h1>
-        <p class="hero-bajada">Recetas caseras que esperan en tu freezer el momento justo. Vos ponés la mesa; nosotros, el sabor de siempre.</p>
-        <a href="#tienda" class="boton boton-claro">Ver la tienda</a>
+    <section class="hero hero-portada" id="inicio">
+      <svg class="hero-copo hero-copo-1" aria-hidden="true"><use href="#copo-nieve"/></svg>
+      <svg class="hero-copo hero-copo-2" aria-hidden="true"><use href="#copo-nieve"/></svg>
+      <svg class="hero-copo hero-copo-3" aria-hidden="true"><use href="#copo-nieve"/></svg>
+      <svg class="hero-copo hero-copo-4" aria-hidden="true"><use href="#copo-nieve"/></svg>
+      <div class="portada-logo" role="img" aria-label="COPLA, con Copo el oso polar apoyado en la letra A, saludando">
+        <img class="portada-copo portada-copo-cuerpo" src="img/copo/copo-apoyado-cuerpo.png" alt="">
+        <img class="portada-letras" src="img/marca/copla-naranja.png" alt="">
+        <img class="portada-copo portada-copo-brazo" src="img/copo/copo-apoyado-brazo.png" alt="">
       </div>
-      <div class="hero-imagen">
-        <svg class="hero-ola-movil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0.0 0.0 L0.0 45.0 L2.0 50.6 L4.0 56.0 L6.0 61.1 L8.0 65.5 L10.0 69.3 L12.0 72.1 L14.0 74.1 L16.0 74.9 L18.0 74.8 L20.0 73.5 L22.0 71.3 L24.0 68.1 L26.0 64.1 L28.0 59.5 L30.0 54.3 L32.0 48.8 L34.0 43.1 L36.0 37.5 L38.0 32.2 L40.0 27.4 L42.0 23.1 L44.0 19.7 L46.0 17.1 L48.0 15.5 L50.0 15.0 L52.0 15.5 L54.0 17.1 L56.0 19.7 L58.0 23.1 L60.0 27.4 L62.0 32.2 L64.0 37.5 L66.0 43.1 L68.0 48.8 L70.0 54.3 L72.0 59.5 L74.0 64.1 L76.0 68.1 L78.0 71.3 L80.0 73.5 L82.0 74.8 L84.0 74.9 L86.0 74.1 L88.0 72.1 L90.0 69.3 L92.0 65.5 L94.0 61.1 L96.0 56.0 L98.0 50.6 L100.0 45.0 L100.0 0.0Z"/>
-        </svg>
-        <div class="hero-solluna" role="img" aria-label="El sol y la luna de COPLA tomados de la mano">
-          <img src="img/marca/sol-y-luna-ojos.png" alt="" width="680" height="520">
-          <span class="pupila pupila-sol" style="--x: 220.3; --y: 126.6"></span>
-          <span class="pupila pupila-sol" style="--x: 256.4; --y: 126.5"></span>
-          <span class="pupila pupila-luna" style="--x: 473.6; --y: 131.5"></span>
-          <span class="pupila pupila-luna" style="--x: 505.5; --y: 131.5"></span>
-        </div>
-        <svg class="hero-copo hero-copo-1" aria-hidden="true"><use href="#copo-nieve"/></svg>
-        <svg class="hero-copo hero-copo-2" aria-hidden="true"><use href="#copo-nieve"/></svg>
-        <svg class="hero-copo hero-copo-3" aria-hidden="true"><use href="#copo-nieve"/></svg>
-        <svg class="hero-copo hero-copo-4" aria-hidden="true"><use href="#copo-nieve"/></svg>
-        <span class="hero-sello">−18 °C</span>
-      </div>
+      <p class="portada-sub"><span>Alimentos congelados</span></p>
+      <h1>Frescura que <em>abraza</em>, sabores que nos unen</h1>
+      <p class="hero-bajada">Recetas caseras que esperan en tu freezer el momento justo. Vos ponés la mesa; nosotros, el sabor de siempre.</p>
+      <a href="#tienda" class="boton boton-claro">Ver la tienda</a>
     </section>
 
     <!-- Cinta en movimiento -->
@@ -270,8 +254,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/config.js?v=20261111a"></script>
-  <script src="js/productos.js?v=20261201g"></script>
-  <script src="js/app.js?v=20261201g"></script>
+  <script src="js/productos.js?v=borrador1"></script>
+  <script src="js/app.js?v=borrador1"></script>
   <script src="js/mapa.js?v=20261108j"></script>
   <script src="js/asistente.js?v=20261201e"></script>
 </body>
