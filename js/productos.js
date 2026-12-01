@@ -144,14 +144,8 @@ window.COPLA_PROXIMAMENTE = [
     foto: "img/productos/conservas.jpg",
   },
   {
-    nombre: "Bomboncitos",
-    descripcion: "De banana bañada en chocolate, en bocados para tener en el freezer.",
-    color: "lima",
-    foto: "img/productos/bomboncitos.jpg",
-  },
-  {
-    nombre: "Postres",
-    descripcion: "Vasitos de 200 ml: cheesecake, chocotorta y tiramisú.",
+    nombre: "Bomboncitos y cuchareables",
+    descripcion: "Bomboncitos de banana bañados en chocolate y vasitos de 200 ml: cheesecake, chocotorta y tiramisú.",
     color: "lima",
     foto: "img/productos/postres.jpg?v=3",
   },

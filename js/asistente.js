@@ -83,7 +83,7 @@
       boton: "¿Qué venden?",
       respuesta: [
         "Hacemos todo casero y congelado: empanadas, pizzas y pizzetas, tartines, medias tartas, hamburguesitas de verdura, falafel y chipacitos 😋",
-        "Y muy pronto se suman los postres, el yogurth natural, los condimentos, las conservas y los bomboncitos.",
+        "Y muy pronto se suman los bomboncitos y cuchareables, el yogurth natural, los condimentos y las conservas.",
       ],
       acciones: ["tienda"],
     },
