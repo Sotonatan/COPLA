@@ -90,7 +90,7 @@
           : `<label class="sabor">Sabor <select data-sabor>${p.sabores.map((s) => `<option>${escapar(s)}</option>`).join("")}</select></label>`;
       return `
         <article class="tarjeta color-${escapar(p.color || "naranja")}" data-producto="${escapar(p.id)}">
-          ${p.etiqueta ? `<span class="tarjeta-etiqueta">${escapar(p.etiqueta)}</span>` : ""}
+          ${p.etiqueta ? `<span class="tarjeta-etiqueta" data-sello="${escapar(p.etiqueta.toLowerCase())}">${escapar(p.etiqueta)}</span>` : ""}
           <h3>${escapar(p.nombre)}</h3>
           <div class="tarjeta-imagen${p.foto ? " con-foto" : ""}">${imagen}</div>
           <p class="tarjeta-desc">${escapar(p.descripcion || "")}</p>
@@ -172,7 +172,7 @@
     if (!lista.length) { seccion.hidden = true; return; }
     $("[data-proximamente]").innerHTML = lista.map((p) => `
       <article class="tarjeta tarjeta-pronto color-${escapar(p.color || "azul")}">
-        <span class="tarjeta-etiqueta">Pronto</span>
+        <span class="tarjeta-etiqueta" data-sello="pronto">Pronto</span>
         <h3>${escapar(p.nombre)}</h3>
         <div class="tarjeta-imagen con-foto">${p.foto ? `<img class="tarjeta-foto" src="${escapar(p.foto)}" alt="${escapar(p.nombre)}" loading="lazy">` : ""}</div>
         <p class="tarjeta-desc">${escapar(p.descripcion || "")}</p>
