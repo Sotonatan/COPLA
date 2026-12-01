@@ -59,7 +59,7 @@ window.COPLA_PRODUCTOS = [
     nombre: "Tartines",
     descripcion: "Tartas individuales bien doradas, listas para el horno. Una porción justa para cualquier día.",
     color: "azul",
-    foto: "img/productos/tartines.jpg?v=4",
+    foto: "img/productos/tartines.jpg?v=5",
     copo: "img/copo/copo-saludo.png",
     etiqueta: "Nuevo",
     sabores: ["Atún", "Choclo", "Espinaca y queso"],
