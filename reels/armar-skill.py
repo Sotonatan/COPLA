@@ -39,6 +39,26 @@ def fetch(dest):
     run('git', '-c', 'advice.detachedHead=false', 'checkout', '-q', EDITAR_REEL_COMMIT, cwd=dest)
 
 
+# Arreglos chicos a editar-reel que todavía no están en el original: (archivo, texto viejo, texto nuevo).
+PARCHES = [
+    # con un color de imagen (grade), el video de grano no tenía id: HyperFrames lo dejaba congelado y el lint
+    # daba error media_missing_id
+    ('scripts/build.py', '<div class="layer" id="grain"><video class="clip" src=',
+     '<div class="layer" id="grain"><video id="grain-video" class="clip" src='),
+]
+
+
+def aplicar_parches(out):
+    for rel, viejo, nuevo in PARCHES:
+        path = os.path.join(out, rel)
+        text = open(path, encoding='utf-8').read()
+        if nuevo in text:
+            continue
+        if viejo not in text:
+            sys.exit(f'el parche de {rel} ya no aplica: revisalo en PARCHES')
+        open(path, 'w', encoding='utf-8').write(text.replace(viejo, nuevo, 1))
+
+
 def patch_skill_md(path):
     text = open(path, encoding='utf-8').read()
     body = text.split('\n---\n', 1)[1]          # todo lo que viene después del frontmatter
@@ -66,6 +86,7 @@ def main():
     stickers = os.path.join(HERE, 'stickers')
     if os.path.isdir(stickers):
         shutil.copytree(stickers, os.path.join(brand, 'stickers'))
+    aplicar_parches(out)
     patch_skill_md(os.path.join(out, 'SKILL.md'))
 
     zip_path = os.path.join(HERE, f'{SKILL_NAME}.zip')
