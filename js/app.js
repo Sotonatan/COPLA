@@ -5,7 +5,7 @@
 
   const CONFIG = window.COPLA_CONFIG || {};
   const PRODUCTOS = window.COPLA_PRODUCTOS || [];
-  const CLAVE_CARRITO = "copla-carrito-v1";
+  const CLAVE_CARRITO = "copla-carrito-v2";
 
   const $ = (sel, raiz = document) => raiz.querySelector(sel);
   const $$ = (sel, raiz = document) => Array.from(raiz.querySelectorAll(sel));
@@ -38,13 +38,46 @@
     if (!producto) return null;
     const opcion = producto.opciones[item.opcion];
     if (!opcion) return null;
-    return { producto, opcion };
+    return { producto, opcion, precio: precioDe(producto, opcion, item.mezcla || leerMezcla(item.sabor)) };
   }
 
-  function agregar(id, opcion, sabor, cantidad) {
+  // Precio de UNA unidad del ítem (una pizza, una bandeja, una bolsa).
+  // Empanadas: cada una vale su docena ÷ 12, así se pueden mezclar gustos;
+  // la media docena suma el recargo. Se redondea a $10.
+  function precioDe(producto, opcion, mezcla) {
+    if (!producto.preciosDocena) return tienePrecio(opcion.precio) ? opcion.precio : null;
+    let suma = 0, unidades = 0;
+    for (const [gusto, n] of Object.entries(mezcla || {})) {
+      const docena = producto.preciosDocena[gusto];
+      if (!tienePrecio(docena)) return null;
+      suma += (n * docena) / 12;
+      unidades += n;
+    }
+    if (!unidades) return null;
+    if (opcion.armar === 6) suma += producto.recargoMedia || 0;
+    return Math.round(suma / 10) * 10;
+  }
+
+  // Precio mínimo de una presentación de empanadas (todas del gusto más barato).
+  function precioDesde(producto, opcion) {
+    const minimo = Math.min(...Object.values(producto.preciosDocena));
+    return Math.round(((opcion.armar * minimo) / 12 + (opcion.armar === 6 ? producto.recargoMedia || 0 : 0)) / 10) * 10;
+  }
+
+  // "2 Pollo, 4 Soja" → { Pollo: 2, Soja: 4 }
+  function leerMezcla(texto) {
+    const mezcla = {};
+    String(texto || "").split(",").forEach((parte) => {
+      const m = parte.trim().match(/^(\d+)\s+(.+)$/);
+      if (m) mezcla[m[2]] = (mezcla[m[2]] || 0) + parseInt(m[1], 10);
+    });
+    return mezcla;
+  }
+
+  function agregar(id, opcion, sabor, cantidad, mezcla) {
     const existente = carrito.find((i) => i.id === id && i.opcion === opcion && (i.sabor || "") === (sabor || ""));
     if (existente) existente.cantidad += cantidad;
-    else carrito.push({ id, opcion, sabor: sabor || "", cantidad });
+    else carrito.push({ id, opcion, sabor: sabor || "", cantidad, ...(mezcla ? { mezcla } : {}) });
     guardarCarrito();
     pintarCarrito();
   }
@@ -55,7 +88,7 @@
       const info = buscarItem(item);
       if (!info) return;
       unidades += item.cantidad;
-      if (tienePrecio(info.opcion.precio)) total += info.opcion.precio * item.cantidad;
+      if (tienePrecio(info.precio)) total += info.precio * item.cantidad;
       else faltanPrecios = true;
     });
     return { total, unidades, faltanPrecios };
@@ -87,7 +120,17 @@
                   </div>
                 </div>`).join("")}
             </div>`
-          : `<label class="sabor">Sabor <select data-sabor>${p.sabores.map((s) => `<option value="${escapar(s)}">${escapar(s)}${saborPronto(p, s) ? " (próximamente)" : ""}</option>`).join("")}</select></label>`;
+          : `<label class="sabor">Sabor <select data-sabor>${(p.opciones[0].sabores || p.sabores).map((s) => `<option value="${escapar(s)}">${escapar(s)}${saborPronto(p, s) ? " (próximamente)" : ""}</option>`).join("")}</select></label>`;
+      const tablaPrecios = p.preciosDocena ? `
+          <div class="precios-gusto">
+            <table>
+              <thead><tr><th scope="col">Gusto</th><th scope="col">Media docena</th><th scope="col">Docena</th></tr></thead>
+              <tbody>${Object.entries(p.preciosDocena).map(([g, d]) => `
+                <tr><th scope="row">${escapar(g)}</th><td>${precioTexto(d / 2 + (p.recargoMedia || 0))}</td><td class="mejor">${precioTexto(d)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+            <p class="conviene">Con la docena ahorrás ${precioTexto(2 * (p.recargoMedia || 0))} frente a dos medias. ¡Y podés mezclar gustos!</p>
+          </div>` : "";
       return `
         <article class="tarjeta color-${escapar(p.color || "naranja")}" data-producto="${escapar(p.id)}">
           ${p.etiqueta ? `<span class="tarjeta-etiqueta" data-sello="${escapar(p.etiqueta.toLowerCase())}">${escapar(p.etiqueta)}</span>` : ""}
@@ -95,6 +138,7 @@
           <div class="tarjeta-imagen${p.foto ? " con-foto" : ""}">${imagen}</div>
           <p class="tarjeta-desc">${escapar(p.descripcion || "")}</p>
           ${p.conservacion ? `<details class="tarjeta-conservacion"><summary>Cómo conservarlos</summary><p>${escapar(p.conservacion)}</p></details>` : ""}
+          ${tablaPrecios}
           ${opciones}
           ${sabores}
           <div class="tarjeta-acciones">
@@ -132,6 +176,14 @@
         $$(".opcion", tarjeta).forEach((b) => { b.classList.remove("activa"); b.setAttribute("aria-checked", "false"); });
         botonOpcion.classList.add("activa");
         botonOpcion.setAttribute("aria-checked", "true");
+        const productoSel = PRODUCTOS.find((p) => p.id === tarjeta.dataset.producto);
+        const saboresOpcion = productoSel.opciones[opcionElegida(tarjeta)].sabores;
+        const select = $("[data-sabor]", tarjeta);
+        if (select && saboresOpcion) {
+          const previo = select.value;
+          select.innerHTML = saboresOpcion.map((s) => `<option value="${escapar(s)}">${escapar(s)}</option>`).join("");
+          if (saboresOpcion.includes(previo)) select.value = previo;
+        }
         const caja = $("[data-armar]", tarjeta);
         if (caja) {
           const producto = PRODUCTOS.find((p) => p.id === tarjeta.dataset.producto);
@@ -157,7 +209,7 @@
           avisar(`${sabor} llega pronto: elegí otro sabor`);
           return;
         }
-        agregar(producto.id, opcion, sabor, cant);
+        agregar(producto.id, opcion, sabor, cant, mezcla.meta ? mezcla.cuenta : null);
         $$("[data-armar-cant]", tarjeta).forEach((o) => (o.textContent = "0"));
         cant = 1;
         avisar(`Sumaste ${producto.nombre} al carrito`);
@@ -197,16 +249,21 @@
   // Cuántas eligió de cada gusto en los productos para armar (ej. media docena).
   function armado(tarjeta) {
     const caja = $("[data-armar]", tarjeta);
-    if (!caja) return { meta: 0, total: 0, texto: "" };
+    if (!caja) return { meta: 0, total: 0, texto: "", cuenta: {} };
     const producto = PRODUCTOS.find((p) => p.id === tarjeta.dataset.producto);
     const partes = [];
+    const cuenta = {};
     let total = 0;
     $$("[data-armar-cant]", caja).forEach((o) => {
       const n = parseInt(o.textContent, 10) || 0;
       total += n;
-      if (n) partes.push(`${n} ${producto.sabores[o.dataset.armarCant]}`);
+      if (n) {
+        const gusto = producto.sabores[o.dataset.armarCant];
+        partes.push(`${n} ${gusto}`);
+        cuenta[gusto] = n;
+      }
     });
-    return { meta: parseInt(caja.dataset.armar, 10), total, texto: partes.join(", ") };
+    return { meta: parseInt(caja.dataset.armar, 10), total, texto: partes.join(", "), cuenta };
   }
 
   function opcionElegida(tarjeta) {
@@ -224,8 +281,15 @@
     const opcion = producto.opciones[opcionElegida(tarjeta)];
     const cant = parseInt($("[data-cantidad]", tarjeta).textContent, 10) || 1;
     const pronto = saborPronto(producto, $("[data-sabor]", tarjeta)?.value || "");
-    $("[data-precio]", tarjeta).textContent = pronto ? "Próximamente"
-      : tienePrecio(opcion.precio) ? precioTexto(opcion.precio * cant) : precioTexto(null);
+    let textoPrecio;
+    if (pronto) textoPrecio = "Próximamente";
+    else if (producto.preciosDocena) {
+      const elegido = armado(tarjeta);
+      const precio = precioDe(producto, opcion, elegido.cuenta);
+      textoPrecio = precio != null && elegido.total === elegido.meta ? precioTexto(precio * cant)
+        : `desde ${precioTexto(precioDesde(producto, opcion) * cant)}`;
+    } else textoPrecio = tienePrecio(opcion.precio) ? precioTexto(opcion.precio * cant) : precioTexto(null);
+    $("[data-precio]", tarjeta).textContent = textoPrecio;
     $("[data-agregar]", tarjeta).classList.toggle("pronto", pronto);
     const { meta, total } = armado(tarjeta);
     if (meta) {
@@ -247,7 +311,7 @@
       const info = buscarItem(item);
       if (!info) return "";
       const { producto, opcion } = info;
-      const subtotal = tienePrecio(opcion.precio) ? precioTexto(opcion.precio * item.cantidad) : precioTexto(null);
+      const subtotal = tienePrecio(info.precio) ? precioTexto(info.precio * item.cantidad) : precioTexto(null);
       const miniatura = producto.foto || producto.copo || "img/copo/copo-saludo.png";
       return `
         <li class="item color-${escapar(producto.color || "naranja")}">
@@ -365,7 +429,7 @@
       if (!info) return;
       const { producto, opcion } = info;
       const detalle = [opcion.nombre, item.sabor].filter(Boolean).join(", ");
-      const subtotal = tienePrecio(opcion.precio) ? precioTexto(opcion.precio * item.cantidad) : (CONFIG.textoSinPrecio || "A confirmar").toLowerCase();
+      const subtotal = tienePrecio(info.precio) ? precioTexto(info.precio * item.cantidad) : (CONFIG.textoSinPrecio || "A confirmar").toLowerCase();
       lineas.push(`• ${item.cantidad} × ${producto.nombre} (${detalle}): ${subtotal}`);
     });
     lineas.push("");

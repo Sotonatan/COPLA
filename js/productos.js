@@ -31,13 +31,24 @@ window.COPLA_PRODUCTOS = [
     copo: "img/copo/copo-empanada.png",
     etiqueta: "Favorita",
     // Sabores para elegir. Dejá la lista vacía [] si no hay opciones.
-    sabores: ["Jamón y queso", "Queso y cebolla", "Carne picada a cuchillo", "Pollo", "Soja"],
+    sabores: ["Carne cortada a cuchillo", "Pollo", "Jamón y queso", "Soja", "Cebolla y queso"],
+    // PRECIO DE LAS EMPANADAS: se carga la DOCENA de cada gusto.
+    // Cada empanada vale docena ÷ 12, así se pueden mezclar gustos.
+    // La media docena suma "recargoMedia": media docena = docena ÷ 2 + recargo.
+    preciosDocena: {
+      "Carne cortada a cuchillo": 15000,
+      "Pollo": 12000,
+      "Jamón y queso": 10000,
+      "Soja": 10000,
+      "Cebolla y queso": 9000,
+    },
+    recargoMedia: 1000,
     // "armar": en cada presentación la persona reparte esa cantidad
-    // entre los gustos que quiera. Cada una tiene su propio precio.
+    // entre los gustos que quiera.
     opciones: [
-      { nombre: "x6", precio: null, armar: 6 },
-      { nombre: "x12", precio: null, armar: 12 },
-      { nombre: "x24", precio: null, armar: 24 },
+      { nombre: "Media docena", precio: null, armar: 6 },
+      { nombre: "Docena", precio: null, armar: 12 },
+      { nombre: "2 docenas", precio: null, armar: 24 },
     ],
   },
   {
@@ -48,10 +59,11 @@ window.COPLA_PRODUCTOS = [
     foto: "img/productos/pizzas.jpg?v=2",
     copo: "img/copo/copo-pizza.png",
     etiqueta: "",
-    sabores: ["Muzzarella", "Especial", "Fugazzeta", "Napolitana"],
+    sabores: ["Muzzarella", "Jamón y queso", "Fugazzeta", "Napolitana"],
+    // Cada presentación puede tener sus propios sabores ("sabores" dentro de la opción).
     opciones: [
-      { nombre: "Pizza x unidad", precio: null },
-      { nombre: "Pizzeta x unidad", precio: null },
+      { nombre: "Pizza x unidad", precio: 9500, sabores: ["Muzzarella", "Jamón y queso", "Fugazzeta", "Napolitana"] },
+      { nombre: "Pizzeta x unidad", precio: 5000, sabores: ["Muzzarella", "Especial", "Fugazzeta", "Napolitana"] },
     ],
   },
   {
@@ -63,9 +75,8 @@ window.COPLA_PRODUCTOS = [
     copo: "img/copo/copo-saludo.png",
     etiqueta: "Nuevo",
     sabores: ["Atún", "Choclo", "Espinaca y queso"],
-    saboresPronto: ["Choclo"],
     opciones: [
-      { nombre: "x unidad", precio: null },
+      { nombre: "x unidad", precio: 4000 },
     ],
   },
   {
@@ -77,14 +88,13 @@ window.COPLA_PRODUCTOS = [
     copo: "img/copo/copo-saludo.png",
     etiqueta: "Nuevo",
     sabores: ["Atún", "Choclo", "Espinaca y queso", "Jamón y queso"],
-    saboresPronto: ["Choclo"],
     opciones: [
-      { nombre: "x unidad", precio: null },
+      { nombre: "x unidad", precio: 6500 },
     ],
   },
   {
     id: "hamburguesitas",
-    nombre: "Hamburguesitas de verdura",
+    nombre: "Hamburguesitas Veggie",
     descripcion: "Livianas, sabrosas y separadas una por una para cocinar solo las que necesitás.",
     color: "verde",
     foto: "img/productos/hamburguesitas.jpg?v=3",
@@ -93,8 +103,7 @@ window.COPLA_PRODUCTOS = [
     sabores: ["Lenteja", "Arvejas", "Garbanzos", "Soja", "Berenjena", "Remolacha", "Zapallo"],
     // Cada bolsa se arma con los gustos que la persona elija.
     opciones: [
-      { nombre: "Bolsa x6", precio: null, armar: 6 },
-      { nombre: "Bolsa x12", precio: null, armar: 12 },
+      { nombre: "Bolsa x12", precio: 7500, armar: 12 },
     ],
   },
   {
@@ -107,7 +116,7 @@ window.COPLA_PRODUCTOS = [
     etiqueta: "Nuevo",
     sabores: ["Garbanzo"],
     opciones: [
-      { nombre: "x10 unidades", precio: null },
+      { nombre: "x10 unidades", precio: 4500 },
     ],
   },
   {
@@ -120,8 +129,8 @@ window.COPLA_PRODUCTOS = [
     etiqueta: "",
     sabores: [],
     opciones: [
-      { nombre: "Bolsa 500 g", precio: null },
-      { nombre: "Bolsa 1 kg", precio: null },
+      { nombre: "Bolsa 500 g", precio: 8000 },
+      { nombre: "Bolsa 1 kg", precio: 13000 },
     ],
   },
 ];

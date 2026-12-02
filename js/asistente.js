@@ -135,8 +135,10 @@
     const lista = [`¡Sí! Tenemos <b>${escapar(p.nombre)}</b> 😋`];
     if (p.sabores && p.sabores.length) lista.push(`Sabores: ${escapar(COPLA.unirLista ? COPLA.unirLista(p.sabores, "y") : p.sabores.join(", "))}.`);
     if (p.armar || (p.opciones || []).some((o) => o.armar)) lista.push("La armás vos, combinando los gustos que más te gusten.");
-    const precios = (p.opciones || []).map((o) =>
-      `${escapar(o.nombre)}: <b>${o.precio != null ? (COPLA.precioTexto ? COPLA.precioTexto(o.precio) : "$ " + o.precio) : "a confirmar"}</b>`);
+    const plata = (n) => (COPLA.precioTexto ? COPLA.precioTexto(n) : "$ " + n);
+    const precios = p.preciosDocena
+      ? Object.entries(p.preciosDocena).map(([g, d]) => `${escapar(g)}: docena <b>${plata(d)}</b> · media <b>${plata(d / 2 + (p.recargoMedia || 0))}</b>`)
+      : (p.opciones || []).map((o) => `${escapar(o.nombre)}: <b>${o.precio != null ? plata(o.precio) : "a confirmar"}</b>`);
     if (precios.length) lista.push(precios.join("<br>"));
     return lista;
   }

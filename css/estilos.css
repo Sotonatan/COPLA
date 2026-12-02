@@ -686,3 +686,14 @@ a.acceso[href]:hover { transform: translateY(-3px); box-shadow: 0 6px 0 var(--az
   padding: 8px 18px; font-weight: 500; font-size: .95rem;
 }
 .carrito-nota { margin: 0 0 8px; font-size: .82rem; font-weight: 500; }
+
+/* Tabla de precios por gusto (empanadas) */
+.precios-gusto { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radio-chico); background: rgba(255, 255, 255, .6); text-align: left; }
+.precios-gusto table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.precios-gusto th, .precios-gusto td { padding: 5px 4px; text-align: right; white-space: nowrap; }
+.precios-gusto th[scope="row"], .precios-gusto thead th:first-child { text-align: left; white-space: normal; font-weight: 500; }
+.precios-gusto thead th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; border-bottom: 1.5px solid currentColor; }
+.precios-gusto tbody tr + tr { border-top: 1px dashed rgba(8, 76, 115, .2); }
+.precios-gusto td.mejor { font-weight: 700; }
+.precios-gusto thead th:last-child { background: var(--azul); color: var(--crema); border-radius: 8px 8px 0 0; }
+.precios-gusto .conviene { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--azul); color: var(--crema); font-size: .85rem; font-weight: 500; }
