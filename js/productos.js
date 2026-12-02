@@ -48,7 +48,6 @@ window.COPLA_PRODUCTOS = [
     opciones: [
       { nombre: "Media docena", precio: null, armar: 6 },
       { nombre: "Docena", precio: null, armar: 12 },
-      { nombre: "2 docenas", precio: null, armar: 24 },
     ],
   },
   {
@@ -103,7 +102,8 @@ window.COPLA_PRODUCTOS = [
     sabores: ["Lenteja", "Arvejas", "Garbanzos", "Soja", "Berenjena", "Remolacha", "Zapallo"],
     // Cada bolsa se arma con los gustos que la persona elija.
     opciones: [
-      { nombre: "Bolsa x12", precio: 7500, armar: 12 },
+      { nombre: "Media docena", precio: 4000, armar: 6 },
+      { nombre: "Docena", precio: 8000, armar: 12 },
     ],
   },
   {

@@ -129,7 +129,7 @@
                 <tr><th scope="row">${escapar(g)}</th><td>${precioTexto(d / 2 + (p.recargoMedia || 0))}</td><td class="mejor">${precioTexto(d)}</td></tr>`).join("")}
               </tbody>
             </table>
-            <p class="conviene">Con la docena ahorrás ${precioTexto(2 * (p.recargoMedia || 0))} frente a dos medias. ¡Y podés mezclar gustos!</p>
+            <p class="conviene">Armá tu pedido con el sabor que más te guste</p>
           </div>` : "";
       return `
         <article class="tarjeta color-${escapar(p.color || "naranja")}" data-producto="${escapar(p.id)}">
