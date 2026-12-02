@@ -1,0 +1,10 @@
+{
+  "name": "COPLA | Alimentos congelados caseros",
+  "instagram": "coplacongelados",
+  "clipsDir": "~/Desktop",
+  "projectsDir": "~/reel-edits",
+  "colors": {"caption": "#FCF4E2", "accents": ["#ED6335", "#EC1763", "#F8B31A", "#CDD629", "#8DB5AC"]},
+  "hdrExposure": 0.62,
+  "whisperModel": "small",
+  "language": "es"
+}

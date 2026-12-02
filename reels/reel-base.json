@@ -1,0 +1,12 @@
+{
+  "captions": {
+    "font": "poppins", "emphFont": "poppins", "color": "#FCF4E2", "emphColor": null,
+    "case": "asis", "emphCase": "upper", "shadow": "soft", "anim": "pop", "emphSfx": "pop",
+    "size": 88, "emphSize": 150, "y": 1240
+  },
+  "titleFont": "poppins",
+  "grade": "calido",
+  "gradeAmount": 0.6,
+  "autoZoom": true,
+  "sfx": {"gain": 1.0}
+}

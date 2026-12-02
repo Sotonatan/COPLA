@@ -1,0 +1,15 @@
+{
+  "slug": "copla",
+  "marca": "COPLA",
+  "descripcion": "Edita reels de COPLA (alimentos congelados caseros, @coplacongelados) de punta a punta a partir de clips crudos del celu, en español: elige la mejor toma, corta silencios y trabadas, pone subtítulos con los colores de COPLA, stickers de Copo, escenas animadas, la tarjeta de Instagram y efectos de sonido, y renderiza en 4K. Usar con /editar-reel-copla o frases como \"armá el reel de COPLA\", \"editame estos clips para Copla\", \"reel de empanadas\", \"video para @coplacongelados\".",
+  "quien": "COPLA, alimentos congelados caseros: empanadas, pizzas, tartines, medias tartas, hamburguesitas de verdura, falafel, chipacitos y postres. Pedidos por WhatsApp.",
+  "lema": "Frescura que abraza, sabores que nos unen.",
+  "publico": "Familias y gente con poco tiempo que quiere comer casero sin cocinar todos los días.",
+  "notas": [
+    "Tono cálido, cercano y alegre, con voseo. Nada de tecnicismos.",
+    "Copo es la mascota: usá un sticker de Copo por reel como mucho, el que va con lo que se dice (copo-empanada cuando se habla de empanadas, copo-saludo en el saludo, copo-telefono cuando se habla de pedir por WhatsApp).",
+    "Los precios salen solo de js/productos.js del repo COPLA o de lo que diga la persona. Nunca inventes precios ni promociones.",
+    "El cierre invita a pedir por WhatsApp o a seguir @coplacongelados.",
+    "Colores de marca: naranja Copla #ED6335 (principal), rosa #EC1763, amarillo sol #F8B31A, lima #CDD629, verde escarcha #8DB5AC, azul noche #084C73, crema #FCF4E2. Son los de la marca aunque algunos sean vivos: se usan igual."
+  ]
+}
