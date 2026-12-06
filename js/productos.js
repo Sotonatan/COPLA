@@ -27,7 +27,7 @@ window.COPLA_PRODUCTOS = [
     nombre: "Empanadas",
     descripcion: "Caseras, de masa tierna y relleno generoso. Del freezer al horno en minutos.",
     color: "naranja",
-    foto: "img/productos/empanadas.jpg?v=5",
+    foto: "img/productos/empanadas.jpg?v=6",
     copo: "img/copo/copo-empanada.png",
     etiqueta: "Favorita",
     // Sabores para elegir. Dejá la lista vacía [] si no hay opciones.
