@@ -60,7 +60,8 @@
 
   // Precio mínimo de una presentación de empanadas (todas del gusto más barato).
   function precioDesde(producto, opcion) {
-    const minimo = Math.min(...Object.values(producto.preciosDocena));
+    const propios = producto.sabores.slice(0, producto.linea || producto.sabores.length);
+    const minimo = Math.min(...propios.map((g) => producto.preciosDocena[g]).filter(tienePrecio));
     return Math.round(((opcion.armar * minimo) / 12 + (opcion.armar === 6 ? producto.recargoMedia || 0 : 0)) / 10) * 10;
   }
 
@@ -111,8 +112,9 @@
           ? `<div class="armar" data-armar="${meta}">
               <p class="armar-titulo"><span data-armar-titulo>Repartí por gusto</span> <span class="armar-cuenta" data-armar-cuenta>0 de ${meta}</span></p>
               ${p.sabores.map((s, i) => `
-                <div class="armar-fila">
-                  <span>${escapar(s)}</span>
+                ${p.linea && i === p.linea ? `<p class="armar-grupo">${escapar(p.otraLinea || "Otros gustos")}</p>` : ""}
+                <div class="armar-fila${gustoBloqueado(p, s) ? " bloqueado" : ""}">
+                  <span>${escapar(s)}${gustoBloqueado(p, s) ? ` <small>${saborPronto(p, s) ? "Próximamente" : "Precio a confirmar"}</small>` : ""}</span>
                   <div class="cantidad cantidad-chica">
                     <button type="button" data-armar-menos="${i}" aria-label="Una menos de ${escapar(s)}">−</button>
                     <output data-armar-cant="${i}">0</output>
@@ -125,8 +127,9 @@
           <div class="precios-gusto">
             <table>
               <thead><tr><th scope="col">Gusto</th><th scope="col">Media docena</th><th scope="col">Docena</th></tr></thead>
-              <tbody>${Object.entries(p.preciosDocena).map(([g, d]) => `
-                <tr><th scope="row">${escapar(g)}</th><td>${precioTexto(d / 2 + (p.recargoMedia || 0))}</td><td class="mejor">${precioTexto(d)}</td></tr>`).join("")}
+              <tbody>${p.sabores.slice(0, p.linea || p.sabores.length).map((g) => [g, p.preciosDocena[g]]).map(([g, d]) => gustoBloqueado(p, g)
+                ? `<tr><th scope="row">${escapar(g)}</th><td colspan="2" class="a-confirmar">${saborPronto(p, g) ? "Próximamente" : "Precio a confirmar"}</td></tr>`
+                : `<tr><th scope="row">${escapar(g)}</th><td>${precioTexto(d / 2 + (p.recargoMedia || 0))}</td><td class="mejor">${precioTexto(d)}</td></tr>`).join("")}
               </tbody>
             </table>
             <p class="conviene">Armá tu pedido con el sabor que más te guste</p>
@@ -134,7 +137,7 @@
       return `
         <article class="tarjeta color-${escapar(p.color || "naranja")}" data-producto="${escapar(p.id)}">
           ${p.etiqueta ? `<span class="tarjeta-etiqueta" data-sello="${escapar(p.etiqueta.toLowerCase())}">${escapar(p.etiqueta)}</span>` : ""}
-          <h3>${escapar(p.nombre)}</h3>
+          <h3>${p.subtitulo ? `${escapar(p.titulo)}<span class="tarjeta-sub">${escapar(p.subtitulo)}</span>` : escapar(p.nombre)}</h3>
           <div class="tarjeta-imagen${p.foto ? " con-foto" : ""}">${imagen}</div>
           <p class="tarjeta-desc">${escapar(p.descripcion || "")}</p>
           ${p.conservacion ? `<details class="tarjeta-conservacion"><summary>Cómo conservarlos</summary><p>${escapar(p.conservacion)}</p></details>` : ""}
@@ -276,6 +279,11 @@
     return (producto.saboresPronto || []).includes(sabor);
   }
 
+  // Gusto de empanada que se muestra pero no se puede elegir (próximamente o sin precio).
+  function gustoBloqueado(producto, sabor) {
+    return saborPronto(producto, sabor) || (producto.preciosDocena && !tienePrecio(producto.preciosDocena[sabor]));
+  }
+
   function actualizarTarjeta(tarjeta) {
     const producto = PRODUCTOS.find((p) => p.id === tarjeta.dataset.producto);
     const opcion = producto.opciones[opcionElegida(tarjeta)];
@@ -296,7 +304,7 @@
       const cuenta = $("[data-armar-cuenta]", tarjeta);
       cuenta.textContent = `${total} de ${meta}`;
       cuenta.classList.toggle("completa", total === meta);
-      $$("[data-armar-mas]", tarjeta).forEach((b) => (b.disabled = total >= meta));
+      $$("[data-armar-mas]", tarjeta).forEach((b) => (b.disabled = total >= meta || gustoBloqueado(producto, producto.sabores[b.dataset.armarMas])));
       $$("[data-armar-menos]", tarjeta).forEach((b) => (b.disabled = $(`[data-armar-cant="${b.dataset.armarMenos}"]`, tarjeta).textContent === "0"));
       $("[data-agregar]", tarjeta).classList.toggle("incompleto", total !== meta);
     }

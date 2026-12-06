@@ -24,27 +24,64 @@
 window.COPLA_PRODUCTOS = [
   {
     id: "empanadas",
-    nombre: "Empanadas",
-    descripcion: "Caseras, de masa tierna y relleno generoso. Del freezer al horno en minutos.",
+    nombre: "Empanadas · Línea clásica",
+    titulo: "Empanadas",
+    subtitulo: "Línea clásica",
+    descripcion: "Las de siempre, caseras y de relleno generoso. Del freezer al horno en minutos.",
     color: "naranja",
     foto: "img/productos/empanadas.jpg?v=6",
     copo: "img/copo/copo-empanada.png",
     etiqueta: "Favorita",
-    // Sabores para elegir. Dejá la lista vacía [] si no hay opciones.
-    sabores: ["Carne cortada a cuchillo", "Pollo", "Jamón y queso", "Soja", "Cebolla y queso"],
+    // "sabores": primero los de esta línea (los primeros "linea") y después
+    // los de la otra línea, para poder mezclar en la misma bandeja.
+    sabores: ["Carne", "Pollo", "Jamón y queso", "Cebolla y queso",
+              "Soja", "Carne cortada a cuchillo"],
+    linea: 4,
+    otraLinea: "Sumá de la Línea COPLA",
     // PRECIO DE LAS EMPANADAS: se carga la DOCENA de cada gusto.
     // Cada empanada vale docena ÷ 12, así se pueden mezclar gustos.
     // La media docena suma "recargoMedia": media docena = docena ÷ 2 + recargo.
+    // null = precio a confirmar (se muestra pero no se puede elegir).
     preciosDocena: {
-      "Carne cortada a cuchillo": 15000,
+      "Carne": null,
       "Pollo": 12000,
       "Jamón y queso": 10000,
+      "Cebolla y queso": 9000,
       "Soja": 10000,
+      "Carne cortada a cuchillo": 15000,
+    },
+    recargoMedia: 1000,
+    opciones: [
+      { nombre: "Media docena", precio: null, armar: 6 },
+      { nombre: "Docena", precio: null, armar: 12 },
+    ],
+  },
+  {
+    id: "empanadas-copla",
+    nombre: "Empanadas · Línea COPLA",
+    titulo: "Empanadas",
+    subtitulo: "Línea COPLA",
+    descripcion: "Nuestros gustos de autor, con el sello de la casa.",
+    color: "azul",
+    foto: "img/productos/empanadas.jpg?v=6",
+    copo: "img/copo/copo-empanada.png",
+    etiqueta: "De la casa",
+    sabores: ["Soja", "Carne cortada a cuchillo", "Bondiola", "Roquefort y nuez",
+              "Carne", "Pollo", "Jamón y queso", "Cebolla y queso"],
+    linea: 4,
+    otraLinea: "Sumá de la Línea clásica",
+    saboresPronto: ["Bondiola", "Roquefort y nuez"],
+    preciosDocena: {
+      "Soja": 10000,
+      "Carne cortada a cuchillo": 15000,
+      "Bondiola": null,
+      "Roquefort y nuez": null,
+      "Carne": null,
+      "Pollo": 12000,
+      "Jamón y queso": 10000,
       "Cebolla y queso": 9000,
     },
     recargoMedia: 1000,
-    // "armar": en cada presentación la persona reparte esa cantidad
-    // entre los gustos que quiera.
     opciones: [
       { nombre: "Media docena", precio: null, armar: 6 },
       { nombre: "Docena", precio: null, armar: 12 },

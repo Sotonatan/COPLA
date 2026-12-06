@@ -228,6 +228,7 @@ em { font-style: italic; }
 .tarjeta-etiqueta[data-sello="favorita"] { background: var(--rosa); color: var(--blanco); }
 .tarjeta-etiqueta[data-sello="nuevo"] { background: var(--amarillo); color: var(--azul); }
 .tarjeta-etiqueta[data-sello="pronto"] { background: var(--naranja); color: var(--blanco); }
+.tarjeta-etiqueta[data-sello="de la casa"] { background: var(--lima); color: var(--azul); }
 .tarjeta-imagen {
   margin: 14px 0 16px; aspect-ratio: 4 / 3;
   background: var(--tono); border-radius: calc(var(--radio) - 10px);
@@ -697,3 +698,11 @@ a.acceso[href]:hover { transform: translateY(-3px); box-shadow: 0 6px 0 var(--az
 .precios-gusto td.mejor { font-weight: 700; }
 .precios-gusto thead th:last-child { background: var(--azul); color: var(--crema); border-radius: 8px 8px 0 0; }
 .precios-gusto .conviene { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--azul); color: var(--crema); font-size: .85rem; font-weight: 500; }
+
+/* Dos líneas de empanadas */
+.armar-grupo { margin: 10px 0 4px; padding-top: 8px; border-top: 1.5px solid rgba(8, 76, 115, .35); font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; opacity: .8; }
+.armar-grupo + .armar-fila { border-top: 0; }
+.armar-fila.bloqueado > span { opacity: .6; }
+.armar-fila small { display: block; font-size: .72rem; font-weight: 600; color: var(--naranja); }
+.precios-gusto td.a-confirmar { text-align: right; font-size: .8rem; font-weight: 600; color: var(--naranja); }
+.tarjeta h3 .tarjeta-sub { display: block; margin-top: 2px; font-family: var(--textos); font-size: .95rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--naranja); }
