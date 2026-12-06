@@ -83,7 +83,7 @@ window.COPLA_PRODUCTOS = [
     nombre: "Medias tartas",
     descripcion: "Los sabores de nuestros tartines en tamaño para compartir. Del freezer al horno y a la mesa.",
     color: "naranja",
-    foto: "img/productos/medias-tartas.jpg?v=3",
+    foto: "img/productos/medias-tartas.jpg?v=4",
     copo: "img/copo/copo-saludo.png",
     etiqueta: "Nuevo",
     sabores: ["Atún", "Choclo", "Espinaca y queso", "Jamón y queso"],
