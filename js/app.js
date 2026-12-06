@@ -60,8 +60,7 @@
 
   // Precio mínimo de una presentación de empanadas (todas del gusto más barato).
   function precioDesde(producto, opcion) {
-    const propios = producto.sabores.slice(0, producto.linea || producto.sabores.length);
-    const minimo = Math.min(...propios.map((g) => producto.preciosDocena[g]).filter(tienePrecio));
+    const minimo = Math.min(...Object.values(producto.preciosDocena).filter(tienePrecio));
     return Math.round(((opcion.armar * minimo) / 12 + (opcion.armar === 6 ? producto.recargoMedia || 0 : 0)) / 10) * 10;
   }
 
@@ -111,8 +110,8 @@
         : meta
           ? `<div class="armar" data-armar="${meta}">
               <p class="armar-titulo"><span data-armar-titulo>Repartí por gusto</span> <span class="armar-cuenta" data-armar-cuenta>0 de ${meta}</span></p>
-              ${p.sabores.map((s, i) => `
-                ${p.linea && i === p.linea ? `<p class="armar-grupo">${escapar(p.otraLinea || "Otros gustos")}</p>` : ""}
+              ${(p.lineas || [{ nombre: "", sabores: p.sabores }]).map((l, li) => {
+                const filas = l.sabores.map((s) => { const i = p.sabores.indexOf(s); return `
                 <div class="armar-fila${gustoBloqueado(p, s) ? " bloqueado" : ""}">
                   <span>${escapar(s)}${gustoBloqueado(p, s) ? ` <small>${saborPronto(p, s) ? "Próximamente" : "Precio a confirmar"}</small>` : ""}</span>
                   <div class="cantidad cantidad-chica">
@@ -120,24 +119,27 @@
                     <output data-armar-cant="${i}">0</output>
                     <button type="button" data-armar-mas="${i}" aria-label="Una más de ${escapar(s)}">+</button>
                   </div>
-                </div>`).join("")}
+                </div>`; }).join("");
+                return l.nombre ? `<details class="armar-linea" data-linea="${li}">
+                  <summary><span>${escapar(l.nombre)}</span><span class="armar-linea-cuenta" data-linea-cuenta></span></summary>${filas}</details>` : filas;
+              }).join("")}
             </div>`
           : `<label class="sabor">Sabor <select data-sabor>${(p.opciones[0].sabores || p.sabores).map((s) => `<option value="${escapar(s)}">${escapar(s)}${saborPronto(p, s) ? " (próximamente)" : ""}</option>`).join("")}</select></label>`;
       const tablaPrecios = p.preciosDocena ? `
           <div class="precios-gusto">
             <table>
               <thead><tr><th scope="col">Gusto</th><th scope="col">Media docena</th><th scope="col">Docena</th></tr></thead>
-              <tbody>${p.sabores.slice(0, p.linea || p.sabores.length).map((g) => [g, p.preciosDocena[g]]).map(([g, d]) => gustoBloqueado(p, g)
+              <tbody>${(p.lineas || [{ nombre: "", sabores: p.sabores }]).map((l) => (l.nombre ? `<tr class="grupo"><th colspan="3" scope="colgroup">${escapar(l.nombre)}</th></tr>` : "") + l.sabores.map((g) => [g, p.preciosDocena[g]]).map(([g, d]) => gustoBloqueado(p, g)
                 ? `<tr><th scope="row">${escapar(g)}</th><td colspan="2" class="a-confirmar">${saborPronto(p, g) ? "Próximamente" : "Precio a confirmar"}</td></tr>`
-                : `<tr><th scope="row">${escapar(g)}</th><td>${precioTexto(d / 2 + (p.recargoMedia || 0))}</td><td class="mejor">${precioTexto(d)}</td></tr>`).join("")}
+                : `<tr><th scope="row">${escapar(g)}</th><td>${precioTexto(d / 2 + (p.recargoMedia || 0))}</td><td class="mejor">${precioTexto(d)}</td></tr>`).join("")).join("")}
               </tbody>
             </table>
-            <p class="conviene">Armá tu pedido con el sabor que más te guste</p>
+            <p class="conviene">Armá tu pedido con el sabor que más te guste${p.lineas ? " · podés mezclar las dos líneas" : ""}</p>
           </div>` : "";
       return `
         <article class="tarjeta color-${escapar(p.color || "naranja")}" data-producto="${escapar(p.id)}">
           ${p.etiqueta ? `<span class="tarjeta-etiqueta" data-sello="${escapar(p.etiqueta.toLowerCase())}">${escapar(p.etiqueta)}</span>` : ""}
-          <h3>${p.subtitulo ? `${escapar(p.titulo)}<span class="tarjeta-sub">${escapar(p.subtitulo)}</span>` : escapar(p.nombre)}</h3>
+          <h3>${escapar(p.nombre)}</h3>
           <div class="tarjeta-imagen${p.foto ? " con-foto" : ""}">${imagen}</div>
           <p class="tarjeta-desc">${escapar(p.descripcion || "")}</p>
           ${p.conservacion ? `<details class="tarjeta-conservacion"><summary>Cómo conservarlos</summary><p>${escapar(p.conservacion)}</p></details>` : ""}
@@ -307,6 +309,10 @@
       $$("[data-armar-mas]", tarjeta).forEach((b) => (b.disabled = total >= meta || gustoBloqueado(producto, producto.sabores[b.dataset.armarMas])));
       $$("[data-armar-menos]", tarjeta).forEach((b) => (b.disabled = $(`[data-armar-cant="${b.dataset.armarMenos}"]`, tarjeta).textContent === "0"));
       $("[data-agregar]", tarjeta).classList.toggle("incompleto", total !== meta);
+      $$("[data-linea]", tarjeta).forEach((d) => {
+        const n = $$("[data-armar-cant]", d).reduce((t, o) => t + (parseInt(o.textContent, 10) || 0), 0);
+        $("[data-linea-cuenta]", d).textContent = n ? `${n} elegidas` : "";
+      });
     }
   }
 

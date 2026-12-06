@@ -133,13 +133,14 @@
 
   function respuestaProducto(p) {
     const lista = [`¡Sí! Tenemos <b>${escapar(p.nombre)}</b> 😋`];
-    const propios = p.sabores ? p.sabores.slice(0, p.linea || p.sabores.length) : [];
-    if (propios.length) lista.push(`Sabores: ${escapar(COPLA.unirLista ? COPLA.unirLista(propios, "y") : propios.join(", "))}.`);
-    if (p.linea) lista.push("Podés mezclar gustos de la Línea clásica y la Línea COPLA en la misma bandeja.");
+    if (p.lineas) {
+      p.lineas.forEach((l) => lista.push(`<b>${escapar(l.nombre)}</b>: ${escapar(COPLA.unirLista ? COPLA.unirLista(l.sabores, "y") : l.sabores.join(", "))}.`));
+      lista.push("Podés mezclar gustos de las dos líneas en la misma bandeja.");
+    } else if (p.sabores && p.sabores.length) lista.push(`Sabores: ${escapar(COPLA.unirLista ? COPLA.unirLista(p.sabores, "y") : p.sabores.join(", "))}.`);
     if (p.armar || (p.opciones || []).some((o) => o.armar)) lista.push("La armás vos, combinando los gustos que más te gusten.");
     const plata = (n) => (COPLA.precioTexto ? COPLA.precioTexto(n) : "$ " + n);
     const precios = p.preciosDocena
-      ? p.sabores.slice(0, p.linea || p.sabores.length).map((g) => [g, p.preciosDocena[g]]).map(([g, d]) => (p.saboresPronto || []).includes(g) ? `${escapar(g)}: <b>próximamente</b>`
+      ? p.sabores.map((g) => [g, p.preciosDocena[g]]).map(([g, d]) => (p.saboresPronto || []).includes(g) ? `${escapar(g)}: <b>próximamente</b>`
           : d == null ? `${escapar(g)}: <b>precio a confirmar</b>`
           : `${escapar(g)}: docena <b>${plata(d)}</b> · media <b>${plata(d / 2 + (p.recargoMedia || 0))}</b>`)
       : (p.opciones || []).map((o) => `${escapar(o.nombre)}: <b>${o.precio != null ? plata(o.precio) : "a confirmar"}</b>`);

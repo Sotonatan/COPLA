@@ -699,10 +699,18 @@ a.acceso[href]:hover { transform: translateY(-3px); box-shadow: 0 6px 0 var(--az
 .precios-gusto thead th:last-child { background: var(--azul); color: var(--crema); border-radius: 8px 8px 0 0; }
 .precios-gusto .conviene { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--azul); color: var(--crema); font-size: .85rem; font-weight: 500; }
 
-/* Dos líneas de empanadas */
-.armar-grupo { margin: 10px 0 4px; padding-top: 8px; border-top: 1.5px solid rgba(8, 76, 115, .35); font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; opacity: .8; }
-.armar-grupo + .armar-fila { border-top: 0; }
+/* Líneas de empanadas (desplegables) */
+.armar-linea { border-top: 1.5px solid rgba(8, 76, 115, .3); }
+.armar-linea:last-child { border-bottom: 1.5px solid rgba(8, 76, 115, .3); }
+.armar-linea summary { display: flex; align-items: center; gap: 8px; padding: 10px 0; cursor: pointer; list-style: none; font-weight: 700; font-size: .92rem; letter-spacing: .05em; text-transform: uppercase; color: var(--azul); }
+.armar-linea summary::-webkit-details-marker { display: none; }
+.armar-linea summary::before { content: "+"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--azul); color: var(--crema); font-size: 1rem; line-height: 1; flex: none; }
+.armar-linea[open] summary::before { content: "−"; }
+.armar-linea-cuenta { margin-left: auto; font-size: .72rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--naranja); }
+.armar-linea .armar-fila:first-of-type { border-top: 0; }
+.armar-linea .armar-fila:last-child { padding-bottom: 10px; }
 .armar-fila.bloqueado > span { opacity: .6; }
 .armar-fila small { display: block; font-size: .72rem; font-weight: 600; color: var(--naranja); }
+.precios-gusto tr.grupo th { padding-top: 10px; text-align: left; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--naranja); }
+.precios-gusto tbody tr.grupo + tr { border-top: 0; }
 .precios-gusto td.a-confirmar { text-align: right; font-size: .8rem; font-weight: 600; color: var(--naranja); }
-.tarjeta h3 .tarjeta-sub { display: block; margin-top: 2px; font-family: var(--textos); font-size: .95rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--naranja); }
