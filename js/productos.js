@@ -44,7 +44,7 @@ window.COPLA_PRODUCTOS = [
     // La media docena suma "recargoMedia": media docena = docena ÷ 2 + recargo.
     // null = precio a confirmar (se muestra pero no se puede elegir).
     preciosDocena: {
-      "Carne": 13500,
+      "Carne": 14000,
       "Pollo": 12000,
       "Jamón y queso": 10000,
       "Cebolla y queso": 9000,
