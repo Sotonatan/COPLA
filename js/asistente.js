@@ -39,7 +39,7 @@
           ? "3️⃣ Tocá <b>Enviar pedido por WhatsApp</b>: se abre una conversación con nosotros con tu pedido y el total ya escritos."
           : "3️⃣ Tocá <b>Enviar pedido por WhatsApp</b> y se arma el mensaje con tu pedido y el total. También podés tocar <b>Copiar pedido</b> y pegarlo donde quieras.",
         "4️⃣ Nos lo mandás y te respondemos para coordinar la entrega. ¡Listo!",
-        "⏰ Tené en cuenta que los pedidos se hacen con <b>24 hs de anticipación</b>.",
+        "⏰ Tené en cuenta que los pedidos se hacen con <b>48 hs de anticipación</b>.",
       ],
       acciones: ["tienda", "carrito"],
     },
@@ -96,7 +96,7 @@
     { palabras: ["gracias", "genial", "perfecto", "buenisimo", "joya"],
       respuesta: ["¡De nada! Cualquier otra cosa, acá estoy 🐻‍❄️"] },
     { palabras: ["horario", "hora", "que dia", "cuando", "anticipacion", "demora", "tarda"],
-      respuesta: ["Los pedidos se hacen con <b>24 hs de anticipación</b> ⏰", "El día y el horario de entrega los coordinamos con vos por WhatsApp."],
+      respuesta: ["Los pedidos se hacen con <b>48 hs de anticipación</b> ⏰", "El día y el horario de entrega los coordinamos con vos por WhatsApp."],
       acciones: ["whatsapp"] },
     { palabras: ["tacc", "celiac", "gluten", "vegan", "vegetarian", "lactosa", "sin sal", "diabet", "azucar", "alergi", "ingrediente"],
       prioridad: 3,
