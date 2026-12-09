@@ -83,6 +83,7 @@ window.COPLA_PRODUCTOS = [
     copo: "img/copo/copo-saludo.png",
     etiqueta: "Nuevo",
     sabores: ["Atún", "Choclo", "Espinaca y queso"],
+    saboresPronto: ["Choclo"],
     opciones: [
       { nombre: "x unidad", precio: 4000 },
     ],
@@ -96,6 +97,7 @@ window.COPLA_PRODUCTOS = [
     copo: "img/copo/copo-saludo.png",
     etiqueta: "Nuevo",
     sabores: ["Atún", "Choclo", "Espinaca y queso", "Jamón y queso"],
+    saboresPronto: ["Choclo"],
     opciones: [
       { nombre: "x unidad", precio: 6500 },
     ],

@@ -301,6 +301,7 @@
     } else textoPrecio = tienePrecio(opcion.precio) ? precioTexto(opcion.precio * cant) : precioTexto(null);
     $("[data-precio]", tarjeta).textContent = textoPrecio;
     $("[data-agregar]", tarjeta).classList.toggle("pronto", pronto);
+    $("[data-agregar]", tarjeta).setAttribute("aria-disabled", pronto ? "true" : "false");
     const { meta, total } = armado(tarjeta);
     if (meta) {
       const cuenta = $("[data-armar-cuenta]", tarjeta);
