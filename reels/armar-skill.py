@@ -6,7 +6,7 @@ Uso (desde la raíz del repo):
 Qué hace:
   1. Baja editar-reel (https://github.com/nicolebrener/editar-reel, licencia MIT) en la versión fijada abajo.
   2. Le agrega la marca: reels/config.json (nombre, Instagram, colores), reels/reel-base.json (el look),
-     reels/avatar.jpg (la foto de la tarjeta de perfil) y reels/stickers/ si existe.
+     reels/avatar.jpg (la foto de la tarjeta de perfil), reels/stickers/ y reels/voz/ si existen.
   3. Le cambia el nombre (editar-reel-<marca>) y le suma las instrucciones de la marca y de Claude chat.
   4. Deja reels/editar-reel-<marca>.zip: ese archivo se sube en Claude chat (Configuración > Capacidades > Skills).
 
@@ -86,6 +86,9 @@ def main():
     stickers = os.path.join(HERE, 'stickers')
     if os.path.isdir(stickers):
         shutil.copytree(stickers, os.path.join(brand, 'stickers'))
+    voz = os.path.join(HERE, 'voz')
+    if os.path.isdir(voz):
+        shutil.copytree(voz, os.path.join(brand, 'voz'))
     aplicar_parches(out)
     patch_skill_md(os.path.join(out, 'SKILL.md'))
 

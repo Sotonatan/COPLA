@@ -36,13 +36,14 @@ y después `/editar-reel-copla`.
 | `marca.json` | Quién es COPLA, a quién le habla y las reglas de estilo que sigue Claude al planear el reel |
 | `avatar.jpg` | La foto de la tarjeta de Instagram del cierre |
 | `stickers/` | PNG sin fondo de la marca para usar en los reels |
+| `voz/` | Muestra de la voz en off de COPLA (Cande, de ElevenLabs). Los ajustes están en `marca.json` → `voz` |
 | `INSTRUCCIONES-SKILL.md` | Lo que se le suma a la skill: cómo usar la marca y cómo trabajar en Claude chat |
 | `armar-skill.py` | Arma `editar-reel-copla.zip` con todo lo anterior |
 | `editar-reel-copla.zip` | La skill lista para subir |
 
 ## Cambiar algo
 
-Editá `config.json`, `reel-base.json`, `marca.json` o los stickers, y volvé a armar el zip:
+Editá `config.json`, `reel-base.json`, `marca.json`, los stickers o la voz, y volvé a armar el zip:
 
 ```bash
 python3 reels/armar-skill.py

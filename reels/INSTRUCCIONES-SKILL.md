@@ -12,6 +12,19 @@ Esta copia de /editar-reel ya viene con la marca puesta: no preguntes nombre, In
 - `SK/brand/stickers/` (si existe): PNG sin fondo de la marca. Copiá los que uses a `<proyecto>/assets/` y
   ponelos como `{"type": "image", "mode": "sticker", "src": "assets/<archivo>.png", ...}`.
 
+## Voz en off (locución)
+
+Cuando el reel lleva voz en off y no la graba la persona, la voz de COPLA es **Cande** (ElevenLabs), con los
+datos de `marca.json` → `voz`. `SK/brand/voz/cande-muestra.mp3` es una muestra de cómo tiene que sonar.
+- Si no tenés acceso a ElevenLabs, armale a la persona el texto listo para pegar: una frase por línea, números
+  escritos en letras ("dos mil veintiséis"), y decile qué voz y qué ajustes elegir (modelo, Stability 50 %,
+  Similarity 75 %). Ella lo genera y te sube el MP3.
+- ElevenLabs no respeta bien las pausas largas: no dependas de `<break>`. Transcribí el MP3 con marcas de tiempo
+  (Whisper), cortalo en los silencios entre frases y ubicá cada frase en su toma, con las pausas que pida el guion.
+- La música baja debajo de la voz (sidechain) y sube en las pausas. Los subtítulos se sacan de la voz ya ubicada,
+  y si se pide un SRT, que coincida con los subtítulos de pantalla.
+- No uses voces sintéticas gratuitas (Piper y similares) para un reel final: a COPLA le sonaron robóticas.
+
 ## Si estás en Claude chat (claude.ai) y no en Claude Code
 
 Te das cuenta porque los archivos que sube la persona están en `/mnt/user-data/uploads` y no hay `~/Desktop`.

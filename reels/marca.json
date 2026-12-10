@@ -11,5 +11,17 @@
     "Los precios salen solo de js/productos.js del repo COPLA o de lo que diga la persona. Nunca inventes precios ni promociones.",
     "El cierre invita a pedir por WhatsApp o a seguir @coplacongelados.",
     "Colores de marca: naranja Copla #ED6335 (principal), rosa #EC1763, amarillo sol #F8B31A, lima #CDD629, verde escarcha #8DB5AC, azul noche #084C73, crema #FCF4E2. Son los de la marca aunque algunos sean vivos: se usan igual."
-  ]
+  ],
+  "voz": {
+    "nombre": "Cande - Friend from Buenos Aires",
+    "donde": "ElevenLabs (biblioteca de voces). La persona genera el audio en su cuenta y lo sube.",
+    "modelo": "Eleven v4",
+    "ajustes": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "speed": 1.0
+    },
+    "muestra": "brand/voz/cande-muestra.mp3",
+    "acento": "Rioplatense, femenina, cálida y cercana. Voseo."
+  }
 }
