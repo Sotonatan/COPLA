@@ -34,10 +34,10 @@ window.COPLA_PRODUCTOS = [
     // gustos de las dos líneas en la misma bandeja.
     lineas: [
       { nombre: "Línea clásica", sabores: ["Carne", "Pollo", "Jamón y queso", "Cebolla y queso"] },
-      { nombre: "Línea COPLA", sabores: ["Soja", "Carne cortada a cuchillo", "Bondiola", "Roquefort y nuez"] },
+      { nombre: "Línea COPLA", sabores: ["Soja", "Carne cortada a cuchillo", "Árabe", "Bondiola", "Roquefort y nuez"] },
     ],
     sabores: ["Carne", "Pollo", "Jamón y queso", "Cebolla y queso",
-              "Soja", "Carne cortada a cuchillo", "Bondiola", "Roquefort y nuez"],
+              "Soja", "Carne cortada a cuchillo", "Árabe", "Bondiola", "Roquefort y nuez"],
     saboresPronto: ["Bondiola", "Roquefort y nuez"],
     // PRECIO DE LAS EMPANADAS: se carga la DOCENA de cada gusto.
     // Cada empanada vale docena ÷ 12, así se pueden mezclar gustos.
@@ -50,6 +50,7 @@ window.COPLA_PRODUCTOS = [
       "Cebolla y queso": 9000,
       "Soja": 10000,
       "Carne cortada a cuchillo": 15000,
+      "Árabe": 14000,
       "Bondiola": null,
       "Roquefort y nuez": null,
     },
