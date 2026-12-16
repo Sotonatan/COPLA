@@ -398,13 +398,16 @@
 
     $("[data-vaciar]").addEventListener("click", () => {
       carrito = [];
+      olvidarCodigo();
       guardarCarrito();
       pintarCarrito();
     });
 
     $("[data-copiar]").addEventListener("click", async () => {
       if (!carrito.length) return;
-      const texto = armarMensaje();
+      const codigo = codigoPedido();
+      const texto = armarMensaje(codigo);
+      registrarPedido(codigo);
       let copiado = false;
       try {
         await navigator.clipboard.writeText(texto);
@@ -422,12 +425,59 @@
 
     $("[data-enviar]").addEventListener("click", () => {
       if (!carrito.length) return;
-      window.open(linkWhatsApp(armarMensaje()), "_blank", "noopener");
+      const codigo = codigoPedido();
+      window.open(linkWhatsApp(armarMensaje(codigo)), "_blank", "noopener");
+      registrarPedido(codigo);
     });
   }
 
+  /* ---------- Registro del pedido (panel de COPLA) ---------- */
+  // Cada pedido lleva un código que va en el mensaje de WhatsApp y en el panel.
+  // Si la persona copia y después envía (o corrige y reenvía), se usa el mismo código.
+  const CLAVE_CODIGO = "copla-pedido-codigo";
+  function codigoPedido() {
+    try {
+      const g = JSON.parse(localStorage.getItem(CLAVE_CODIGO) || "null");
+      if (g && g.codigo && Date.now() - g.t < 3 * 60 * 60 * 1000) return g.codigo;
+    } catch (e) { /* sin almacenamiento */ }
+    const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let c = "W";
+    for (let i = 0; i < 5; i++) c += letras[Math.floor(Math.random() * letras.length)];
+    try { localStorage.setItem(CLAVE_CODIGO, JSON.stringify({ codigo: c, t: Date.now() })); } catch (e) { /* sin almacenamiento */ }
+    return c;
+  }
+  function olvidarCodigo() { try { localStorage.removeItem(CLAVE_CODIGO); } catch (e) { /* sin almacenamiento */ } }
+
+  function registrarPedido(codigo) {
+    const form = $("[data-carrito-form]");
+    const items = carrito.map((item) => {
+      const info = buscarItem(item);
+      if (!info) return null;
+      const { producto, opcion } = info;
+      const armar = opcion.armar || 0;
+      return {
+        id: producto.id, producto: producto.nombre, opcion: opcion.nombre, sabor: item.sabor || "",
+        mezcla: armar ? (item.mezcla || leerMezcla(item.sabor)) : undefined,
+        cantidad: item.cantidad, precio: tienePrecio(info.precio) ? info.precio : null,
+      };
+    }).filter(Boolean);
+    if (!items.length) return;
+    const datos = {
+      codigo, items,
+      nombre: form.nombre.value.trim(),
+      telefono: form.telefono ? form.telefono.value.trim() : "",
+      entrega: form.entrega.value,
+      retiro: form.entrega.value === "envio" ? "" : form.retiro.value,
+      direccion: form.direccion.value.trim(),
+      nota: form.nota.value.trim(),
+    };
+    try {
+      fetch("/api/pedidos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos), keepalive: true }).catch(() => {});
+    } catch (e) { /* si falla, el pedido igual sale por WhatsApp */ }
+  }
+
   /* ---------- Mensaje de WhatsApp ---------- */
-  function armarMensaje() {
+  function armarMensaje(codigo) {
     const form = $("[data-carrito-form]");
     const nombre = form.nombre.value.trim();
     const delivery = form.entrega.value === "envio";
@@ -438,7 +488,7 @@
     const nota = form.nota.value.trim();
     const { total, faltanPrecios } = calcularTotales();
 
-    const lineas = ["¡Hola COPLA! 👋 Quiero hacer este pedido:", ""];
+    const lineas = ["¡Hola COPLA! 👋 Quiero hacer este pedido:", ...(codigo ? [`Pedido N° ${codigo}`] : []), ""];
     carrito.forEach((item) => {
       const info = buscarItem(item);
       if (!info) return;
@@ -455,6 +505,8 @@
     }
     lineas.push("");
     if (nombre) lineas.push(`Nombre: ${nombre}`);
+    const telefono = form.telefono ? form.telefono.value.trim() : "";
+    if (telefono) lineas.push(`Teléfono: ${telefono}`);
     lineas.push(`Entrega: ${entrega}`);
     if (nota) lineas.push(`Comentarios: ${nota}`);
     lineas.push("", "¿Coordinamos la entrega? ¡Gracias!");

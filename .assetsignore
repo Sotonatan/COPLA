@@ -7,3 +7,7 @@ wrangler.jsonc
 README.md
 node_modules
 .wrangler
+src
+migrations
+package.json
+package-lock.json

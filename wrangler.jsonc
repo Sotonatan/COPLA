@@ -1,8 +1,22 @@
-// Configuración para publicar la web como sitio estático en Cloudflare.
+// Configuración para publicar la web en Cloudflare.
+// - La tienda es estática (carpeta raíz).
+// - src/worker.js recibe los pedidos (/api/pedidos) y sirve el panel privado (/panel).
+// - La base de pedidos es D1 (binding DB): Cloudflare la crea sola en el primer deploy.
 {
   "name": "copla",
   "compatibility_date": "2025-06-01",
+  "main": "src/worker.js",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/panel", "/panel/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "copla-pedidos" }
+  ],
+  "vars": {
+    // Huella (SHA-256) de la clave del panel. Para cambiar la clave sin tocar
+    // este archivo, cargá un secreto PANEL_CLAVE en Cloudflare: tiene prioridad.
+    "PANEL_HASH": "fdbabb394cb2e20aab1619446f65efc35ea8877ff7820afaeea96241b485c17e"
   }
 }
