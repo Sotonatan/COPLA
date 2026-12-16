@@ -77,6 +77,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const N0=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
 const $$=v=>'$ '+N0.format(Math.round(v||0));
 const PRODUCTOS=window.COPLA_PRODUCTOS||[];
+/* Empanadas y hamburguesitas se pueden cargar también por unidad suelta */
+PRODUCTOS.forEach(p=>{if((p.opciones||[]).some(o=>o.armar)&&!p.opciones.some(o=>o.suelto))p.opciones.push({nombre:'Por unidad',precio:null,armar:0,suelto:1})});
 const MEDIOS=['Efectivo','Transferencia','Mercado Pago','Otro'];
 const EST={nuevo:'Nuevo',confirmado:'Confirmado',preparado:'Preparado',entregado:'Entregado',cancelado:'Cancelado'};
 const SIG={nuevo:['confirmado','Confirmar'],confirmado:['preparado','Ya está preparado'],preparado:['entregado','Entregado']};
@@ -163,7 +165,8 @@ function rCob(){const ms=[...new Set(D.pedidos.map(p=>local(p.creado).slice(0,7)
 
 /* ── Pedido a mano ── */
 let NL=[{p:0,o:0,s:'',q:1,mez:{}}];
-function precioDe(p,o,mez){if(!p.preciosDocena)return o.precio>0?o.precio:null;let s=0,u=0;for(const [g,n] of Object.entries(mez||{})){const d=p.preciosDocena[g];if(!(d>0))return null;s+=n*d/12;u+=n}if(!u)return null;if(o.armar===6)s+=p.recargoMedia||0;return Math.round(s/10)*10}
+function precioDe(p,o,mez){if(o.suelto){const doc=p.opciones.find(x=>x.armar===12),med=p.opciones.find(x=>x.armar===6);let s=0,u=0;for(const [g,n] of Object.entries(mez||{})){const d=p.preciosDocena?p.preciosDocena[g]:(doc&&doc.precio);if(!(d>0))return null;s+=n*d/12;u+=n}if(!u)return null;const r=u%12;if(r&&r<=6){const rec=p.preciosDocena?(p.recargoMedia||0):Math.max(0,((med&&med.precio)||0)-((doc&&doc.precio)||0)/2);s+=rec}return Math.round(s/10)*10}
+  if(!p.preciosDocena)return o.precio>0?o.precio:null;let s=0,u=0;for(const [g,n] of Object.entries(mez||{})){const d=p.preciosDocena[g];if(!(d>0))return null;s+=n*d/12;u+=n}if(!u)return null;if(o.armar===6)s+=p.recargoMedia||0;return Math.round(s/10)*10}
 function rNue(){const vend=PRODUCTOS;$('nuevo').innerHTML=`<h3>Cargar un pedido que llegó por WhatsApp, teléfono o en persona</h3>
   <div class="form"><label>Cliente<input id="nNom"></label><label>Teléfono<input id="nTel" inputmode="tel" placeholder="3624…"></label>
   <label>Entrega<select id="nEnt"><option value="retiro">Retiro</option><option value="envio">Envío</option></select></label><label>Dónde / dirección<input id="nDir" placeholder="Punto Perón, Ameghino o dirección"></label>
@@ -172,16 +175,16 @@ function rNue(){const vend=PRODUCTOS;$('nuevo').innerHTML=`<h3>Cargar un pedido 
   <div class="fila" style="margin-top:12px;justify-content:space-between"><label>Nota<input id="nNota" style="min-width:260px"></label><div class="tot" id="nTot"></div></div>
   <button class="btn big" style="margin-top:10px" onclick="guardarManual()">Guardar pedido</button>`;pintarLineas()}
 function pintarLineas(){$('nLin').innerHTML=NL.map((l,j)=>{const p=PRODUCTOS[l.p],o=p.opciones[l.o]||p.opciones[0],pronto=p.saboresPronto||[];const sab=(o.sabores||p.sabores||[]).filter(s=>!pronto.includes(s));
-  const mezc=o.armar?`<div class="fila" style="margin-top:6px">${sab.map(s=>`<label>${esc(s)} <input inputmode="numeric" style="width:52px" value="${l.mez[s]||''}" onchange="NL[${j}].mez['${esc(s)}']=Math.max(0,parseInt(this.value)||0);pintarLineas()"></label>`).join('')}<span class="sm">${Object.values(l.mez).reduce((a,b)=>a+b,0)} de ${o.armar}</span></div>`:'';
+  const mezc=(o.armar||o.suelto)?`<div class="fila" style="margin-top:6px">${sab.map(s=>`<label>${esc(s)} <input inputmode="numeric" style="width:52px" value="${l.mez[s]||''}" onchange="NL[${j}].mez['${esc(s)}']=Math.max(0,parseInt(this.value)||0);pintarLineas()"></label>`).join('')}<span class="sm">${Object.values(l.mez).reduce((a,b)=>a+b,0)} ${o.suelto?'unidades':'de '+o.armar}</span></div>`:'';
   const pr=precioDe(p,o,l.mez);return `<div class="panel" style="background:#fffaf2;margin-bottom:8px"><div class="fila"><select onchange="NL[${j}]={p:+this.value,o:0,s:'',q:1,mez:{}};pintarLineas()">${PRODUCTOS.map((x,i)=>`<option value="${i}"${i===l.p?' selected':''}>${esc(x.nombre)}</option>`).join('')}</select>
   <select onchange="NL[${j}].o=+this.value;NL[${j}].mez={};pintarLineas()">${p.opciones.map((x,i)=>`<option value="${i}"${i===l.o?' selected':''}>${esc(x.nombre)}</option>`).join('')}</select>
-  ${!o.armar&&sab.length?`<select onchange="NL[${j}].s=this.value">${sab.map(s=>`<option${s===l.s?' selected':''}>${esc(s)}</option>`).join('')}</select>`:''}
-  <label>Cantidad <input inputmode="numeric" style="width:60px" value="${l.q}" onchange="NL[${j}].q=Math.max(1,parseInt(this.value)||1);pintarLineas()"></label>
+  ${!(o.armar||o.suelto)&&sab.length?`<select onchange="NL[${j}].s=this.value">${sab.map(s=>`<option${s===l.s?' selected':''}>${esc(s)}</option>`).join('')}</select>`:''}
+  ${o.suelto?'':`<label>${o.armar?'Bandejas':'Cantidad'} <input inputmode="numeric" style="width:60px" value="${l.q}" onchange="NL[${j}].q=Math.max(1,parseInt(this.value)||1);pintarLineas()"></label>`}
   <b>${pr?$$(pr*l.q):'a confirmar'}</b><span style="flex:1"></span>${NL.length>1?`<button class="btn dan" onclick="NL.splice(${j},1);pintarLineas()">Quitar</button>`:''}</div>${mezc}</div>`}).join('');
-  NL.forEach(l=>{const p=PRODUCTOS[l.p],o=p.opciones[l.o];if(!o.armar&&!l.s){const sab=(o.sabores||p.sabores||[]).filter(s=>!(p.saboresPronto||[]).includes(s));l.s=sab[0]||''}});
+  NL.forEach(l=>{const p=PRODUCTOS[l.p],o=p.opciones[l.o];if(!o.armar&&!o.suelto&&!l.s){const sab=(o.sabores||p.sabores||[]).filter(s=>!(p.saboresPronto||[]).includes(s));l.s=sab[0]||''}});
   $('nTot').textContent='Total '+$$(NL.reduce((s,l)=>{const p=PRODUCTOS[l.p],o=p.opciones[l.o];return s+(precioDe(p,o,l.mez)||0)*l.q},0))}
-async function guardarManual(){const items=[];for(const l of NL){const p=PRODUCTOS[l.p],o=p.opciones[l.o];if(o.armar){const t=Object.values(l.mez).reduce((a,b)=>a+b,0);if(t!==o.armar){toast(`${p.nombre}: repartí ${o.armar} por gusto`,1);return}}
-  const mez={};Object.entries(l.mez).forEach(([g,n])=>{if(n)mez[g]=n});items.push({id:p.id,producto:p.nombre,opcion:o.nombre,sabor:o.armar?Object.entries(mez).map(([g,n])=>n+' '+g).join(', '):l.s,mezcla:o.armar?mez:undefined,cantidad:l.q,precio:precioDe(p,o,mez)})}
+async function guardarManual(){const items=[];for(const l of NL){const p=PRODUCTOS[l.p],o=p.opciones[l.o];const t=Object.values(l.mez).reduce((a,b)=>a+b,0);if(o.armar&&t!==o.armar){toast(`${p.nombre}: repartí ${o.armar} por gusto`,1);return}if(o.suelto){if(!t){toast(`${p.nombre}: poné cuántas unidades de cada gusto`,1);return}l.q=1}
+  const mez={};Object.entries(l.mez).forEach(([g,n])=>{if(n)mez[g]=n});items.push({id:p.id,producto:p.nombre,opcion:o.nombre,sabor:(o.armar||o.suelto)?Object.entries(mez).map(([g,n])=>n+' '+g).join(', '):l.s,mezcla:(o.armar||o.suelto)?mez:undefined,cantidad:l.q,precio:precioDe(p,o,mez)})}
   const ent=$('nEnt').value,dir=$('nDir').value.trim(),med=$('nMed').value;
   try{const r=await api('pedido',{items,nombre:$('nNom').value.trim(),telefono:$('nTel').value.trim(),entrega:ent,retiro:ent==='retiro'?dir:'',direccion:ent==='envio'?dir:'',fecha_entrega:$('nFec').value,nota:$('nNota').value.trim(),medio:med,pagado:!!med});
     toast('Pedido #'+r.codigo+' guardado');NL=[{p:0,o:0,s:'',q:1,mez:{}}];await cargar();document.querySelector('nav button[data-v="ped"]').click()}catch(e){toast('No se pudo guardar',1)}}
