@@ -49,3 +49,10 @@ Te das cuenta porque los archivos que sube la persona están en `/mnt/user-data/
   exportados en 1080 (el reel sale igual, con menos definición) o que use Claude Code.
 - Si el render en 4K corta por tiempo, renderizá en 1080 (sacá `--resolution portrait-4k`) y avisá que esa
   versión es en 1080.
+
+## Videos de marionetas (historias con personas recortadas que caminan y charlan)
+
+- El sol y la luna van siempre con efecto sticker: dibujo azul marino con borde blanco y una sombra suave.
+  Usá `SK/brand/stickers/sol-y-luna-sticker.png` (ya tiene el borde), chiquito, abajo al centro, todo el video.
+- Las charlas van en globitos de historieta (borde negro dibujado a mano) con la letra DynaPuff, texto en azul
+  marino #084C73: primero aparece "…" como si escribiera y después el mensaje con la hora ("21:07 ✓✓").
