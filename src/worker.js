@@ -101,6 +101,9 @@ function limpiarItems(lista) {
 }
 
 async function recibirPedido(req, env) {
+  // Interruptor: mientras PEDIDOS_WEB no sea "si", la tienda no guarda los pedidos
+  // (el cliente igual los manda por WhatsApp con su número). Se activa en wrangler.jsonc.
+  if (String(env.PEDIDOS_WEB || "").toLowerCase() !== "si") return json({ ok: true, guardado: false });
   let b;
   try { b = await req.json(); } catch (e) { return json({ ok: false, error: "formato" }, 400); }
   const codigo = txt(b.codigo, 20).toUpperCase();
