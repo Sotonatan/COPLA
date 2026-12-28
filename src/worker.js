@@ -156,7 +156,8 @@ async function panelApi(req, env, ruta) {
       // pedido cargado a mano (llegó por WhatsApp, teléfono o en persona)
       const items = limpiarItems(b.items);
       if (!items) return json({ ok: false, error: "items" }, 400);
-      const nuevo = "M-" + Date.now().toString(36).toUpperCase().slice(-6);
+      const ult = await env.DB.prepare(`SELECT MAX(CAST(codigo AS INTEGER)) AS m FROM pedidos WHERE codigo GLOB '[0-9]*'`).first();
+      const nuevo = String(Math.max(99, Number(ult && ult.m) || 0) + 1); // numeración correlativa desde el 100
       const total = b.total != null ? numero(b.total) : items.reduce((s, it) => s + (it.precio || 0) * it.cantidad, 0);
       await env.DB.prepare(`INSERT INTO pedidos (codigo, creado, origen, nombre, telefono, entrega, retiro, direccion, nota, items, total, faltan, estado, fecha_entrega, medio, pagado, actualizado)
         VALUES (?1, ?2, 'manual', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 0, 'confirmado', ?11, ?12, ?13, ?2)`)

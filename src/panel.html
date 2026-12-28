@@ -110,10 +110,10 @@ function rPed(){const P=D.pedidos,hoy=hoyISO(),mes=hoy.slice(0,7);const act=P.fi
     .map(([c,l,v,s])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
   const cnt=e=>P.filter(p=>p.estado===e).length;
   $('fil').innerHTML=[['activos','Para hacer',act.length],['nuevo','Nuevos',cnt('nuevo')],['confirmado','Confirmados'],['preparado','Preparados'],['entregado','Entregados'],['cancelado','Cancelados'],['todos','Todos']]
-    .map(([f,l,c])=>`<button class="pill${F===f?' on':''}" onclick="setF('${f}')">${l}${c?`<span class="c">${c}</span>`:''}</button>`).join('')+`<input class="buscar" placeholder="Buscar cliente o código" value="${esc(Q)}" oninput="Q=this.value;pintarLista()">`;
+    .map(([f,l,c])=>`<button class="pill${F===f?' on':''}" onclick="setF('${f}')">${l}${c?`<span class="c">${c}</span>`:''}</button>`).join('')+`<input class="buscar" placeholder="Buscar cliente o número" value="${esc(Q)}" oninput="Q=this.value;pintarLista()">`;
   pintarLista()}
 function pintarLista(){let v=D.pedidos.filter(p=>F==='todos'||(F==='activos'?['nuevo','confirmado','preparado'].includes(p.estado):p.estado===F));
-  if(Q){const q=Q.toLowerCase();v=v.filter(p=>(p.nombre||'').toLowerCase().includes(q)||p.codigo.toLowerCase().includes(q)||(p.telefono||'').includes(q))}
+  if(Q){const q=Q.toLowerCase();v=v.filter(p=>(p.nombre||'').toLowerCase().includes(q)||p.codigo.toLowerCase().includes(q)||(p.notas_internas||'').toLowerCase().includes(q)||(p.telefono||'').includes(q))}
   if(F==='activos')v.sort((a,b)=>(a.fecha_entrega||'9999').localeCompare(b.fecha_entrega||'9999')||a.creado.localeCompare(b.creado));
   $('lista').innerHTML=v.length?v.map(tarjeta).join(''):'<div class="vacio">No hay pedidos acá.</div>'}
 function tarjeta(p){const ent=p.entrega==='envio'?'Envío'+(p.direccion?': '+esc(p.direccion):''):'Retiro'+(p.retiro?' en '+esc(p.retiro):'');const sig=SIG[p.estado];const c=p.codigo;
