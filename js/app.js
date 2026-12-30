@@ -405,9 +405,7 @@
 
     $("[data-copiar]").addEventListener("click", async () => {
       if (!carrito.length) return;
-      const codigo = codigoPedido();
-      const texto = armarMensaje(codigo);
-      registrarPedido(codigo);
+      const texto = armarMensaje(await registrarPedido(codigoPedido()));
       let copiado = false;
       try {
         await navigator.clipboard.writeText(texto);
@@ -423,11 +421,14 @@
       avisar(copiado ? "Pedido copiado. ¡Pegalo en tu mensaje!" : "No pudimos copiar el pedido en este navegador.");
     });
 
-    $("[data-enviar]").addEventListener("click", () => {
+    $("[data-enviar]").addEventListener("click", async () => {
       if (!carrito.length) return;
-      const codigo = codigoPedido();
-      window.open(linkWhatsApp(armarMensaje(codigo)), "_blank", "noopener");
-      registrarPedido(codigo);
+      // La ventana se abre en el momento del toque (si no, el navegador la bloquea) y se completa cuando llega el número.
+      let ventana = null;
+      try { ventana = window.open("", "_blank"); } catch (e) { /* sin ventanas */ }
+      const link = linkWhatsApp(armarMensaje(await registrarPedido(codigoPedido())));
+      if (ventana && !ventana.closed) { try { ventana.opener = null; } catch (e) {} ventana.location.href = link; }
+      else location.href = link;
     });
   }
 
@@ -446,9 +447,12 @@
     try { localStorage.setItem(CLAVE_CODIGO, JSON.stringify({ codigo: c, t: Date.now() })); } catch (e) { /* sin almacenamiento */ }
     return c;
   }
-  function olvidarCodigo() { try { localStorage.removeItem(CLAVE_CODIGO); } catch (e) { /* sin almacenamiento */ } }
+  function olvidarCodigo() { try { localStorage.removeItem(CLAVE_CODIGO); localStorage.removeItem(CLAVE_NUMERO); } catch (e) { /* sin almacenamiento */ } }
+  // Número de pedido que da el panel (100, 101…). Se recuerda junto al código de la tienda.
+  const CLAVE_NUMERO = "copla-pedido-numero";
+  function numeroGuardado(codigo) { try { const g = JSON.parse(localStorage.getItem(CLAVE_NUMERO) || "null"); return g && g.codigo === codigo ? g.numero : ""; } catch (e) { return ""; } }
 
-  function registrarPedido(codigo) {
+  async function registrarPedido(codigo) {
     const form = $("[data-carrito-form]");
     const items = carrito.map((item) => {
       const info = buscarItem(item);
@@ -461,7 +465,7 @@
         cantidad: item.cantidad, precio: tienePrecio(info.precio) ? info.precio : null,
       };
     }).filter(Boolean);
-    if (!items.length) return;
+    if (!items.length) return codigo;
     const datos = {
       codigo, items,
       nombre: form.nombre.value.trim(),
@@ -471,9 +475,19 @@
       direccion: form.direccion.value.trim(),
       nota: form.nota.value.trim(),
     };
+    // Devuelve el número de pedido del panel; si la web no responde a tiempo, el código de la tienda (el pedido igual sale por WhatsApp).
     try {
-      fetch("/api/pedidos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos), keepalive: true }).catch(() => {});
-    } catch (e) { /* si falla, el pedido igual sale por WhatsApp */ }
+      const corte = new AbortController();
+      const reloj = setTimeout(() => corte.abort(), 4000);
+      const r = await fetch("/api/pedidos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos), signal: corte.signal });
+      clearTimeout(reloj);
+      const j = await r.json();
+      if (j && j.ok && /^\d+$/.test(String(j.codigo || ""))) {
+        try { localStorage.setItem(CLAVE_NUMERO, JSON.stringify({ codigo, numero: String(j.codigo) })); } catch (e) { /* sin almacenamiento */ }
+        return String(j.codigo);
+      }
+    } catch (e) { /* sin conexión o tardó: sigue con el código */ }
+    return numeroGuardado(codigo) || codigo;
   }
 
   /* ---------- Mensaje de WhatsApp ---------- */

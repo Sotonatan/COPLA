@@ -203,7 +203,7 @@ const nPrecio=t=>{const m=String(t||'').match(/\$\s*([\d.]+(?:,\d+)?)/);return m
 function leerMezcla(t){const m={};String(t||'').split(',').forEach(x=>{const r=x.trim().match(/^(\d+)\s+(.+)$/);if(r)m[r[2]]=(m[r[2]]||0)+parseInt(r[1],10)});return m}
 function leerWhatsApp(txt){const L=String(txt||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);const items=[];let codigo='',nombre='',telefono='',entrega='retiro',retiro='',direccion='',nota='',total=null;
   L.forEach(l=>{let m;
-    if(m=l.match(/Pedido\s*N[°ºo]\.?\s*([A-Z0-9-]{4,20})/i))codigo=m[1].toUpperCase();
+    if(m=l.match(/Pedido\s*N[°ºo]\.?\s*([A-Z0-9-]{3,20})/i))codigo=m[1].toUpperCase();
     else if(m=l.match(/^[•\-*·]\s*(\d+)\s*[×x]\s*(.+?)\s*\((.*)\)\s*:\s*(.+)$/)){const cant=+m[1],prodN=m[2].trim(),det=m[3],sub=nPrecio(m[4]);
       const prod=PRODUCTOS.find(p=>p.nombre.toLowerCase()===prodN.toLowerCase())||PRODUCTOS.find(p=>prodN.toLowerCase().includes(p.nombre.toLowerCase().split(' ')[0]));
       const i=det.indexOf(', ');let opcion=i<0?det:det.slice(0,i),sabor=i<0?'':det.slice(i+2);const o=prod&&prod.opciones.find(x=>x.nombre===opcion);
@@ -219,7 +219,7 @@ function rPegar(){$('pegar').innerHTML=`<h3>Pegá el mensaje de WhatsApp</h3><p 
   <textarea id="wa" rows="6" style="width:100%" placeholder="¡Hola COPLA! 👋 Quiero hacer este pedido:\nPedido N° W7K2QX\n• 1 × Empanadas (Docena, 6 Carne, 6 Soja): $ 12.000 …" oninput="previa()"></textarea><div id="waPrev"></div>`;previa()}
 function previa(){const t=$('wa').value;if(!t.trim()){$('waPrev').innerHTML='';LEIDO=null;return}const r=leerWhatsApp(t);LEIDO=r;
   if(!r.items.length){$('waPrev').innerHTML='<p class="n">No encontré productos en el mensaje. Si llegó escrito a mano, cargalo abajo.</p>';return}
-  const ya=r.codigo&&D.pedidos.some(p=>refWeb(p)===r.codigo);const suma=r.items.reduce((s,it)=>s+(it.precio||0)*it.cantidad,0);
+  const ya=r.codigo&&D.pedidos.some(p=>refWeb(p)===r.codigo||p.codigo===r.codigo);const suma=r.items.reduce((s,it)=>s+(it.precio||0)*it.cantidad,0);
   $('waPrev').innerHTML=`<div class="ped nuevo" style="margin-top:10px"><div class="h"><div><span class="cod">${r.codigo?'Web '+esc(r.codigo):'Nuevo pedido'}</span> <span class="sm">(se numera al guardar)</span><div class="cli">${esc(r.nombre||'Sin nombre')}</div><div class="sm">${r.entrega==='envio'?'Envío'+(r.direccion?': '+esc(r.direccion):''):'Retiro'+(r.retiro?' en '+esc(r.retiro):'')}${r.telefono?' · '+esc(r.telefono):''}</div></div><div class="tot">${$$(r.total!=null?r.total:suma)}</div></div>
   <ul class="items">${r.items.map(it=>`<li><span>${itemTxt(it)}</span><span>${it.precio?$$(it.precio*it.cantidad):'a confirmar'}</span></li>`).join('')}</ul>${r.nota?`<div class="sm">💬 ${esc(r.nota)}</div>`:''}
   ${ya?'<p class="n">Este pedido ya está cargado.</p>':`<div class="fila"><label>Fecha de entrega <input type="date" id="waF"></label><button class="btn big" onclick="guardarPegado()">Guardar pedido</button></div>`}</div>`}
@@ -255,7 +255,7 @@ function telAR(t){let d=String(t||'').replace(/\D/g,'');if(!d)return '';d=d.repl
   if(d.length===12)for(const i of [3,2,4])if(d.substr(i,2)==='15'){d=d.slice(0,i)+d.slice(i+2);break}return '+549'+d}
 const refWeb=p=>{const m=String(p.notas_internas||'').match(/Pedido web (W[A-Z0-9]{4,})/);return m?m[1]:''};
 async function proximoNumero(){const r=await sql(`SELECT MAX(CAST(codigo AS INTEGER)) AS m FROM pedidos WHERE codigo GLOB '[0-9]*'`);const m=N(r[0]&&r[0].m);return Math.max(99,m)+1}
-async function guardarPedido(o){const ref=(o.codigo||'').toUpperCase();if(ref&&D.pedidos.some(p=>refWeb(p)===ref)){toast('Ese pedido ya está cargado (web '+ref+')',1);return false}
+async function guardarPedido(o){let ref=(o.codigo||'').toUpperCase();if(ref&&D.pedidos.some(p=>refWeb(p)===ref||p.codigo===ref)){toast('Ese pedido ya está cargado (#'+ref+')',1);return false}if(/^\d+$/.test(ref))ref='';
   const total=o.total!=null?N(o.total):o.items.reduce((s,it)=>s+(it.precio||0)*it.cantidad,0),faltan=o.items.some(it=>!it.precio)?1:0,ahora=new Date().toISOString();
   const notas=ref?'Pedido web '+ref:'';
   for(let intento=0;intento<3;intento++){let codigo;

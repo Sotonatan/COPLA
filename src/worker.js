@@ -26,6 +26,9 @@ async function preparar(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS deuda_mov (id INTEGER PRIMARY KEY AUTOINCREMENT, deuda TEXT NOT NULL, fecha TEXT NOT NULL, tipo TEXT NOT NULL, categoria TEXT, detalle TEXT, monto REAL NOT NULL DEFAULT 0, pagado INTEGER NOT NULL DEFAULT 0, fpago TEXT)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS cta_cte (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, persona TEXT NOT NULL, tipo TEXT NOT NULL, concepto TEXT, detalle TEXT, monto REAL NOT NULL DEFAULT 0, medio TEXT, creado TEXT, items TEXT)`),
   ]);
+  // Columna "ref" (código de la tienda) para reconocer pedidos repetidos; si ya existe, no pasa nada.
+  try { await env.DB.prepare(`ALTER TABLE pedidos ADD COLUMN ref TEXT`).run(); } catch (e) {}
+  try { await env.DB.prepare(`CREATE INDEX IF NOT EXISTS pedidos_ref ON pedidos(ref)`).run(); } catch (e) {}
   listo = true;
 }
 
@@ -76,14 +79,26 @@ function limpiarItems(lista) {
   return items.length ? items : null;
 }
 
+/* Teléfono en formato WhatsApp Argentina: +549 + característica + número (sin 0 ni 15) */
+function telAR(t) {
+  let d = String(t || "").replace(/\D/g, "");
+  if (!d) return "";
+  d = d.replace(/^00/, "");
+  if (d.startsWith("549")) d = d.slice(3); else if (d.startsWith("54")) d = d.slice(2);
+  d = d.replace(/^0/, "");
+  if (d.length === 12) for (const i of [3, 2, 4]) if (d.substr(i, 2) === "15") { d = d.slice(0, i) + d.slice(i + 2); break; }
+  return "+549" + d;
+}
+
 async function recibirPedido(req, env) {
   // Interruptor: mientras PEDIDOS_WEB no sea "si", la tienda no guarda los pedidos
-  // (el cliente igual los manda por WhatsApp con su número). Se activa en wrangler.jsonc.
+  // (el cliente igual los manda por WhatsApp). Se activa en wrangler.jsonc.
   if (String(env.PEDIDOS_WEB || "").toLowerCase() !== "si") return json({ ok: true, guardado: false });
   let b;
   try { b = await req.json(); } catch (e) { return json({ ok: false, error: "formato" }, 400); }
-  const codigo = txt(b.codigo, 20).toUpperCase();
-  if (!/^[A-Z0-9-]{4,20}$/.test(codigo)) return json({ ok: false, error: "codigo" }, 400);
+  // "ref" es el código que arma la tienda (W…): sirve para reconocer el mismo pedido si lo copian y después lo envían.
+  const ref = txt(b.codigo, 20).toUpperCase();
+  if (!/^W[A-Z0-9]{4,19}$/.test(ref)) return json({ ok: false, error: "codigo" }, 400);
   const items = limpiarItems(b.items);
   if (!items) return json({ ok: false, error: "items" }, 400);
   const ip = req.headers.get("cf-connecting-ip") || "";
@@ -92,14 +107,31 @@ async function recibirPedido(req, env) {
   if (r && r.c >= 12) return json({ ok: false, error: "muchos" }, 429);
   const total = items.reduce((s, it) => s + (it.precio || 0) * it.cantidad, 0);
   const faltan = items.some((it) => !it.precio) ? 1 : 0;
-  // Si el cliente toca "Copiar" y después "Enviar", es el mismo pedido: se actualiza mientras siga nuevo.
-  await env.DB.prepare(`INSERT INTO pedidos (codigo, creado, origen, nombre, telefono, entrega, retiro, direccion, nota, items, total, faltan, ip, actualizado)
-    VALUES (?1, ?2, 'web', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?2)
-    ON CONFLICT(codigo) DO UPDATE SET nombre=?3, telefono=?4, entrega=?5, retiro=?6, direccion=?7, nota=?8, items=?9, total=?10, faltan=?11, actualizado=?2
-    WHERE pedidos.estado = 'nuevo' AND pedidos.origen = 'web'`)
-    .bind(codigo, ahora(), txt(b.nombre, 80), txt(b.telefono, 40), b.entrega === "envio" ? "envio" : "retiro", txt(b.retiro, 80), txt(b.direccion, 200), txt(b.nota, 500),
-      JSON.stringify(items), total, faltan, ip).run();
-  return json({ ok: true, codigo });
+  const datos = [txt(b.nombre, 80), telAR(txt(b.telefono, 40)), b.entrega === "envio" ? "envio" : "retiro", txt(b.retiro, 80), txt(b.direccion, 200), txt(b.nota, 500), JSON.stringify(items), total, faltan];
+
+  // Mismo pedido que ya entró: se actualiza mientras siga nuevo y se devuelve su número.
+  const ya = await env.DB.prepare(`SELECT codigo, estado FROM pedidos WHERE ref = ?1 AND origen = 'web'`).bind(ref).first();
+  if (ya) {
+    if (ya.estado === "nuevo") {
+      await env.DB.prepare(`UPDATE pedidos SET nombre=?2, telefono=?3, entrega=?4, retiro=?5, direccion=?6, nota=?7, items=?8, total=?9, faltan=?10, actualizado=?11 WHERE codigo=?1`)
+        .bind(ya.codigo, ...datos, ahora()).run();
+    }
+    return json({ ok: true, codigo: ya.codigo });
+  }
+  // Pedido nuevo: número correlativo, el mismo que usa el panel (desde el 100).
+  for (let intento = 0; intento < 5; intento++) {
+    const ult = await env.DB.prepare(`SELECT MAX(CAST(codigo AS INTEGER)) AS m FROM pedidos WHERE codigo GLOB '[0-9]*'`).first();
+    const nro = String(Math.max(99, Number(ult && ult.m) || 0) + 1);
+    try {
+      await env.DB.prepare(`INSERT INTO pedidos (codigo, creado, origen, nombre, telefono, entrega, retiro, direccion, nota, items, total, faltan, ip, ref, notas_internas, actualizado)
+        VALUES (?1, ?2, 'web', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?2)`)
+        .bind(nro, ahora(), ...datos, ip, ref, "Pedido web " + ref).run();
+      return json({ ok: true, codigo: nro });
+    } catch (e) {
+      if (!/UNIQUE|constraint/i.test(String(e && e.message))) throw e; // otro pedido tomó ese número: probar el siguiente
+    }
+  }
+  return json({ ok: false, error: "ocupado" }, 503);
 }
 
 /* ── API del panel ── */
