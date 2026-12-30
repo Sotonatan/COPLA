@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>COPLA · Panel de pedidos</title>
-<link rel="icon" href="/img/marca/favicon-32.png">
+<title>COPLA · Pedidos</title>
+
+
 <style>
 :root{--noche:#084C73;--noche2:#06344f;--naranja:#EE7B30;--rosa:#E83E8C;--sol:#F6C343;--lima:#B5D33D;--crema:#FFF6E9;--escarcha:#2E8B6F;--bg:#FBF7F0;--card:#fff;--ink:#1d2a33;--ink2:#4a5a66;--ink3:#7d8b95;--line:#E9E1D4;--ok:#2E8B6F;--warn:#C77700;--crit:#C0392B;--r:14px}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px}
@@ -53,52 +54,70 @@ table{width:100%;border-collapse:collapse}th{background:var(--noche);color:#fff;
 </style>
 </head>
 <body>
-<div id="login" hidden>
-  <div class="logo" style="margin:0 auto;width:56px;height:56px;font-size:26px;color:#fff">C</div>
-  <h2 style="color:var(--noche)">Panel de pedidos</h2>
-  <form onsubmit="entrar(event)"><input type="password" id="clave" placeholder="Clave" autocomplete="current-password"><button class="btn big" style="width:100%">Entrar</button></form>
-  <p class="sm" id="loginErr"></p>
-</div>
+<div id="login" hidden><div class="logo" style="margin:0 auto 10px;color:#fff">C</div><h2 style="color:var(--noche);margin:0 0 6px">COPLA · Panel</h2><p class="sm">Entrá con tu usuario y contraseña.</p>
+<input id="lU" placeholder="Usuario" autocomplete="username" autocapitalize="none"><input id="lC" type="password" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
+<button class="btn big" style="width:100%" onclick="entrar()">Entrar</button><p class="n" id="lErr"></p></div>
 <div id="app" hidden>
-<header><div class="top"><div class="logo">C</div><div class="brand"><b>COPLA</b><span>Panel de pedidos</span></div><span class="sp"></span><span class="sm" id="sinc" style="color:#bfe0ef"></span><button onclick="cargar()">Actualizar</button><button onclick="salir()">Salir</button></div>
-<nav><div class="in"><button data-v="ped" class="on">Pedidos</button><button data-v="nue">+ Pedido a mano</button><button data-v="sto">Stock</button><button data-v="cob">Cobros</button></div></nav></header>
+<header><div class="top"><div class="logo">C</div><div class="brand"><b>COPLA</b><span>Panel de pedidos</span></div><span class="sp"></span><span class="sm" id="sinc" style="color:#bfe0ef">Conectando…</span><span class="sm" id="quien" style="color:#fff;font-weight:700"></span><button onclick="salir()">Salir</button></div>
+<nav><div class="in"><button data-v="ped" class="on">Pedidos</button><button data-v="sto">Stock</button><button data-v="cob">Cobros</button><button data-v="gas">Gastos</button><button data-v="deu">Deudas</button><button data-v="cta">Cta Cte</button></div></nav></header>
 <main>
   <section id="v-ped"><div class="kpis" id="kpis"></div><div class="bar" id="fil"></div><div class="lista" id="lista"></div></section>
-  <section id="v-nue" hidden><div class="panel" id="nuevo"></div></section>
+  <section id="v-nue" hidden><div class="bar"><button class="btn sec" onclick="mostrar('ped')">← Volver a pedidos</button></div><div class="panel" id="pegar"></div><div class="panel" id="nuevo"></div></section>
   <section id="v-sto" hidden><div class="panel"><h3>Stock de productos terminados</h3><p class="sm">Se descuenta solo cuando marcan un pedido como <b>Entregado</b> (y se devuelve si lo vuelven atrás). <b>Comprometido</b> = lo que piden los pedidos que todavía no se entregaron. Cargá lo que producen con <b>Sumar</b>.</p><div class="tw"><table id="tSto"></table></div></div></section>
   <section id="v-cob" hidden><div class="bar" id="cobBar"></div><div class="kpis" id="cobKpi"></div><div class="panel"><h3>Por medio de cobro</h3><div class="tw"><table id="tMed"></table></div></div><div class="panel"><h3>Entregados sin cobrar</h3><div class="tw"><table id="tDeb"></table></div></div></section>
+  <section id="v-gas" hidden><div class="panel" id="gasForm"></div><div class="bar" id="gasBar"></div><div class="kpis" id="gasKpi"></div><div class="panel"><h3>Por categoría</h3><div class="tw"><table id="tGasCat"></table></div></div><div class="panel"><h3>Gastos del mes</h3><div class="tw"><table id="tGas"></table></div></div></section>
+  <section id="v-deu" hidden><div class="kpis" id="deuKpi"></div><div class="panel"><h3>Mes a mes</h3><p class="sm">Lo que vence cada mes. Con ✓ lo que ya está pagado.</p><div class="tw"><table id="tDeuMes"></table></div></div><div id="deuDet"></div></section>
+  <section id="v-cta" hidden><div class="panel" id="ctaForm"></div><div class="bar" id="ctaBar"></div><div class="kpis" id="ctaKpi"></div><div class="panel"><h3>Resumen del mes</h3><div class="tw"><table id="tCtaRes"></table></div></div><div class="panel"><h3>Movimientos del mes</h3><div class="tw"><table id="tCta"></table></div></div></section>
 </main>
 </div>
 <div class="toast" id="toast"></div>
-<script src="/js/productos.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N0=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
 const $$=v=>'$ '+N0.format(Math.round(v||0));
-const PRODUCTOS=window.COPLA_PRODUCTOS||[];
+const PRODUCTOS=[{"id":"empanadas","nombre":"Empanadas","sabores":["Carne","Pollo","Jamón y queso","Cebolla y queso","Soja","Carne cortada a cuchillo","Árabe","Bondiola","Roquefort y nuez"],"saboresPronto":["Bondiola","Roquefort y nuez"],"preciosDocena":{"Carne":14000,"Pollo":12000,"Jamón y queso":10000,"Cebolla y queso":9000,"Soja":10000,"Carne cortada a cuchillo":15000,"Árabe":14000,"Bondiola":null,"Roquefort y nuez":null},"recargoMedia":1000,"opciones":[{"nombre":"Media docena","precio":null,"armar":6},{"nombre":"Docena","precio":null,"armar":12}]},{"id":"pizzas","nombre":"Pizzas y pizzetas","sabores":["Muzzarella","Jamón y queso","Fugazzeta","Napolitana"],"opciones":[{"nombre":"Pizza x unidad","precio":9500,"sabores":["Muzzarella","Jamón y queso","Fugazzeta","Napolitana"]},{"nombre":"Pizzeta x unidad","precio":5000,"sabores":["Muzzarella","Especial","Fugazzeta","Napolitana"]}]},{"id":"tartines","nombre":"Tartines","sabores":["Atún","Choclo","Espinaca y queso"],"saboresPronto":["Choclo"],"opciones":[{"nombre":"x unidad","precio":4000}]},{"id":"medias-tartas","nombre":"Medias tartas","sabores":["Atún","Choclo","Espinaca y queso","Jamón y queso"],"saboresPronto":["Choclo"],"opciones":[{"nombre":"x unidad","precio":6500}]},{"id":"hamburguesitas","nombre":"Hamburguesitas Veggie","sabores":["Lenteja","Arvejas","Garbanzos","Soja","Berenjena","Remolacha","Zapallo"],"opciones":[{"nombre":"Media docena","precio":4000,"armar":6},{"nombre":"Docena","precio":8000,"armar":12}]},{"id":"falafel","nombre":"Falafel","sabores":["Garbanzo"],"opciones":[{"nombre":"x10 unidades","precio":4500}]},{"id":"chipacitos","nombre":"Chipacitos","sabores":[],"opciones":[{"nombre":"Bolsa 500 g","precio":8000},{"nombre":"Bolsa 1 kg","precio":13000}]}];
 /* Empanadas y hamburguesitas se pueden cargar también por unidad suelta */
 PRODUCTOS.forEach(p=>{if((p.opciones||[]).some(o=>o.armar)&&!p.opciones.some(o=>o.suelto))p.opciones.push({nombre:'Por unidad',precio:null,armar:0,suelto:1})});
 const MEDIOS=['Efectivo','Transferencia','Mercado Pago','Otro'];
 const EST={nuevo:'Nuevo',confirmado:'Confirmado',preparado:'Preparado',entregado:'Entregado',cancelado:'Cancelado'};
 const SIG={nuevo:['confirmado','Confirmar'],confirmado:['preparado','Ya está preparado'],preparado:['entregado','Entregado']};
-let D={pedidos:[],stock:[]},V='ped',F='activos',Q='',MES='',T;
+let D={pedidos:[],stock:[],gastos:[],deudas:[],dmov:[],cta:[]},V='ped',F='activos',Q='',MES='',T;
 function toast(t,err){const e=$('toast');e.textContent=t;e.className='toast on'+(err?' err':'');clearTimeout(T);T=setTimeout(()=>e.className='toast',2600)}
 const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const local=iso=>{if(!iso)return '';const d=new Date(iso);return isNaN(d)?iso:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fhora=iso=>{const d=new Date(iso);if(isNaN(d))return '';const h=local(iso)===hoyISO()?'hoy':d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'});return h+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})};
 const fdia=iso=>iso?iso.slice(0,10).split('-').reverse().join('/'):'';
 
-async function api(ruta,body){const r=await fetch('/api/panel/'+ruta,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
-  if(r.status===401){mostrarLogin();throw new Error('sesion')}const j=await r.json().catch(()=>({ok:false}));if(!j.ok)throw new Error(j.error||'error');return j}
-function mostrarLogin(){$('app').hidden=true;$('login').hidden=false;setTimeout(()=>$('clave').focus(),50)}
-async function entrar(e){e.preventDefault();$('loginErr').textContent='';try{const r=await fetch('/api/panel/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clave:$('clave').value})});
-  if(!r.ok){$('loginErr').textContent='Clave incorrecta';return}$('clave').value='';$('login').hidden=true;$('app').hidden=false;cargar()}catch(err){$('loginErr').textContent='No hay conexión'}}
-async function salir(){await fetch('/api/panel/salir');mostrarLogin()}
-async function cargar(){try{const j=await api('datos');D=j;$('app').hidden=false;$('login').hidden=true;$('sinc').textContent='Actualizado '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});render()}catch(e){if(e.message!=='sesion')toast('No se pudieron traer los pedidos',1)}}
-setInterval(()=>{if(!$('app').hidden&&document.visibilityState==='visible'&&V!=='nue'&&!document.activeElement.closest('.ped,table'))cargar()},60000);
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{V=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['ped','nue','sto','cob'].forEach(v=>$('v-'+v).hidden=v!==V);render()});
-function render(){({ped:rPed,nue:rNue,sto:rSto,cob:rCob})[V]()}
+/* ── Datos: la base D1 de la web, a través de la API del panel (requiere sesión) ── */
+let DBID='',CARGANDO=false,USR='';
+function estado(t){$('sinc').textContent=t}
+async function sql(q,params){const r=await fetch('/api/panel/sql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sql:q,params:(params||[]).map(v=>v==null?'':String(v))})});
+  if(r.status===401){verLogin('Tu sesión venció: volvé a entrar.');throw new Error('sesion')}const j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error||'error');return j.rows||[]}
+const N=v=>{const n=Number(v);return isFinite(n)?n:0};
+function verLogin(msg){DBID='';$('app').hidden=true;$('login').hidden=false;$('lErr').textContent=msg||'';setTimeout(()=>$('lU').focus(),50)}
+async function entrar(){const u=$('lU').value.trim(),c=$('lC').value;if(!u||!c){$('lErr').textContent='Completá usuario y contraseña';return}$('lErr').textContent='Entrando…';
+  try{const r=await fetch('/api/panel/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:u,clave:c})});if(!r.ok){$('lErr').textContent='Usuario o contraseña incorrectos';return}$('lC').value='';conectar()}catch(e){$('lErr').textContent='Sin conexión, probá de nuevo'}}
+async function salir(){try{await fetch('/api/panel/salir',{method:'POST'})}catch(e){}location.reload()}
+async function conectar(){try{const r=await fetch('/api/panel/yo');if(r.status===401){verLogin();return}const j=await r.json();USR=j.usuario||'';
+  $('login').hidden=true;$('app').hidden=false;$('quien').textContent=USR;DBID='web';estado('Conectando…');await cargar()}catch(e){verLogin('No se pudo conectar. Probá de nuevo.')}}
+async function cargar(){if(!DBID||CARGANDO)return;CARGANDO=true;try{const desde=new Date(Date.now()-120*864e5).toISOString().slice(0,10);
+  const ps=await sql(`SELECT codigo,creado,origen,nombre,telefono,entrega,retiro,direccion,nota,items,total,faltan,estado,fecha_entrega,entregado,medio,pagado,cobrado,descontado,notas_internas FROM pedidos WHERE creado>=?1 OR estado IN ('nuevo','confirmado','preparado') OR (estado='entregado' AND pagado=0) ORDER BY creado DESC LIMIT 2000`,[desde]);
+  const st=await sql(`SELECT k,nombre,n,minimo FROM stock ORDER BY nombre`);
+  const gs=await sql(`SELECT id,fecha,categoria,detalle,monto,pago,medio,reintegrado FROM gastos ORDER BY fecha DESC, id DESC LIMIT 3000`);
+  D.gastos=gs.map(g=>Object.assign({},g,{monto:N(g.monto),reintegrado:N(g.reintegrado)}));
+  D.deudas=await sql(`SELECT id,nombre,detalle,orden FROM deudas ORDER BY orden,nombre`);
+  D.dmov=(await sql(`SELECT id,deuda,fecha,tipo,categoria,detalle,monto,pagado,fpago FROM deuda_mov ORDER BY fecha,id`)).map(m=>Object.assign({},m,{monto:N(m.monto),pagado:N(m.pagado)}));
+  D.cta=(await sql(`SELECT id,fecha,persona,tipo,concepto,detalle,monto,medio,items FROM cta_cte ORDER BY fecha DESC,id DESC LIMIT 3000`)).map(c=>{let it=[];try{it=JSON.parse(c.items||'[]')}catch(e){}return Object.assign({},c,{monto:N(c.monto),items:Array.isArray(it)?it:[]})});
+  D.pedidos=ps.map(p=>{let it=[];try{it=JSON.parse(p.items||'[]')}catch(e){}return Object.assign({},p,{items:it,total:N(p.total),cobrado:p.cobrado==null||p.cobrado===''?null:N(p.cobrado),pagado:N(p.pagado),descontado:N(p.descontado),faltan:N(p.faltan)})});
+  D.stock=st.map(s=>Object.assign({},s,{n:N(s.n),minimo:N(s.minimo)}));
+  estado('Actualizado '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}));rerender()}catch(e){toast('No se pudieron traer los pedidos',1);estado('Error al actualizar')}finally{CARGANDO=false}}
+let rT;function rerender(){clearTimeout(rT);rT=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('.ped,table,#v-nue,#gasForm,#ctaForm,.dform')&&a.matches('input,select,textarea'))return;render()},0)}
+setInterval(()=>{if(document.visibilityState==='visible'&&V!=='nue')cargar()},60000);
+const VS=['ped','nue','sto','cob','gas','deu','cta'];
+function mostrar(v){V=v;const nb=v==='nue'?'ped':v;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===nb));VS.forEach(x=>$('v-'+x).hidden=x!==V);render();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>mostrar(b.dataset.v));
+function render(){if(V==='nue'){if(!$('wa'))rPegar();if(!$('nLin'))rNue();return}({ped:rPed,sto:rSto,cob:rCob,gas:rGas,deu:rDeu,cta:rCta})[V]()}
 const cobro=p=>p.cobrado!=null?p.cobrado:p.total;
 
 /* ── Pedidos ── */
@@ -109,7 +128,7 @@ function rPed(){const P=D.pedidos,hoy=hoyISO(),mes=hoy.slice(0,7);const act=P.fi
   $('kpis').innerHTML=[['n','Nuevos',P.filter(p=>p.estado==='nuevo').length,'sin confirmar'],['','Para entregar',act.length,act.filter(p=>p.fecha_entrega===hoy).length+' para hoy'],['e','Entregados este mes',entMes.length,$$(entMes.reduce((s,p)=>s+cobro(p),0))],['c','A cobrar',$$(P.filter(p=>p.estado!=='cancelado'&&!p.pagado).reduce((s,p)=>s+cobro(p),0)),P.filter(p=>p.estado!=='cancelado'&&!p.pagado).length+' pedidos']]
     .map(([c,l,v,s])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
   const cnt=e=>P.filter(p=>p.estado===e).length;
-  $('fil').innerHTML=[['activos','Para hacer',act.length],['nuevo','Nuevos',cnt('nuevo')],['confirmado','Confirmados'],['preparado','Preparados'],['entregado','Entregados'],['cancelado','Cancelados'],['todos','Todos']]
+  $('fil').innerHTML=`<button class="btn" onclick="mostrar('nue')">+ Cargar pedido</button>`+[['activos','Para hacer',act.length],['nuevo','Nuevos',cnt('nuevo')],['confirmado','Confirmados'],['preparado','Preparados'],['entregado','Entregados'],['cancelado','Cancelados'],['todos','Todos']]
     .map(([f,l,c])=>`<button class="pill${F===f?' on':''}" onclick="setF('${f}')">${l}${c?`<span class="c">${c}</span>`:''}</button>`).join('')+`<input class="buscar" placeholder="Buscar cliente o número" value="${esc(Q)}" oninput="Q=this.value;pintarLista()">`;
   pintarLista()}
 function pintarLista(){let v=D.pedidos.filter(p=>F==='todos'||(F==='activos'?['nuevo','confirmado','preparado'].includes(p.estado):p.estado===F));
@@ -132,8 +151,21 @@ function tarjeta(p){const ent=p.entrega==='envio'?'Envío'+(p.direccion?': '+esc
   ${p.estado==='entregado'||p.estado==='cancelado'?`<button class="btn sec" onclick="upd('${c}',{estado:'confirmado'})">Volver a pendiente</button>`:`<button class="btn sec" onclick="upd('${c}',{estado:'cancelado'})">Cancelar</button>`}
   ${p.telefono?`<a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(String(p.telefono).replace(/\\D/g,''))}">WhatsApp</a>`:''}
   <span style="flex:1"></span><button class="btn dan" onclick="borrar('${c}',this)">Borrar</button></div></div>`}
-async function upd(c,cambios){const p=D.pedidos.find(x=>x.codigo===c);try{await api('pedido',Object.assign({codigo:c},cambios));if(cambios.estado==='entregado'&&p&&!p.pagado&&!p.medio)toast('Entregado. Acordate de cargar cómo pagó');else toast('Guardado');await cargar()}catch(e){if(e.message!=='sesion')toast('No se pudo guardar',1)}}
-async function borrar(c,b){if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='Borrar'},3000);return}try{await api('borrar',{codigo:c});toast('Pedido borrado');cargar()}catch(e){toast('No se pudo borrar',1)}}
+function movimientos(items){const out=[];(items||[]).forEach(it=>{const cant=+it.cantidad||0;if(it.mezcla&&Object.keys(it.mezcla).length)Object.entries(it.mezcla).forEach(([g,n])=>out.push({k:`${it.id}|${g}`,nombre:`${it.producto} · ${g}`,n:n*cant}));else out.push({k:`${it.id}|${it.opcion||''}|${it.sabor||''}`,nombre:[it.producto,it.opcion,it.sabor].filter(Boolean).join(' · '),n:cant})});return out}
+async function moverStock(items,signo){const ahora=new Date().toISOString();for(const m of movimientos(items)){if(!m.n)continue;await sql(`INSERT INTO stock (k,nombre,n,actualizado) VALUES (?1,?2,${signo*m.n},?3) ON CONFLICT(k) DO UPDATE SET n=n+(${signo*m.n}),actualizado=?3`,[m.k,m.nombre,ahora])}}
+const COLS={estado:'t',medio:'t',pagado:'i',cobrado:'n',fecha_entrega:'t',notas_internas:'t',total:'n',descontado:'i',entregado:'t'};
+async function upd(c,cambios){const p=D.pedidos.find(x=>x.codigo===c);if(!p)return;estado('Guardando…');
+  try{if('cobrado' in cambios&&(cambios.cobrado===null||cambios.cobrado===''||!isFinite(cambios.cobrado)))cambios.cobrado=null;if('pagado' in cambios)cambios.pagado=cambios.pagado?1:0;
+    const nuevo=Object.assign({},p,cambios),ent=nuevo.estado==='entregado';
+    if(ent&&!p.descontado){await moverStock(p.items,-1);cambios.descontado=1;cambios.entregado=new Date().toISOString()}
+    else if(!ent&&p.descontado){await moverStock(p.items,+1);cambios.descontado=0;cambios.entregado=null}
+    const set=[],par=[c];Object.keys(cambios).forEach(k=>{const t=COLS[k];if(!t)return;const v=cambios[k];
+      if(v===null||v===undefined)set.push(`${k}=NULL`);else if(t==='t'){par.push(String(v));set.push(`${k}=?${par.length}`)}else set.push(`${k}=${N(v)}`)});
+    par.push(new Date().toISOString());set.push(`actualizado=?${par.length}`);
+    await sql(`UPDATE pedidos SET ${set.join(',')} WHERE codigo=?1`,par);
+    toast(cambios.estado==='entregado'&&!nuevo.pagado&&!nuevo.medio?'Entregado. Acordate de cargar cómo pagó':'Guardado');await cargar()}catch(e){toast('No se pudo guardar',1);estado('Error al guardar')}}
+async function borrar(c,b){if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='Borrar'},3000);return}const p=D.pedidos.find(x=>x.codigo===c);if(!p)return;
+  try{if(p.descontado)await moverStock(p.items,+1);await sql(`DELETE FROM pedidos WHERE codigo=?1`,[c]);toast('Pedido borrado');await cargar()}catch(e){toast('No se pudo borrar',1)}}
 
 /* ── Stock ── */
 function catalogo(){const out=[];PRODUCTOS.forEach(p=>{const pronto=p.saboresPronto||[];const armar=(p.opciones||[]).some(o=>o.armar);
@@ -148,8 +180,9 @@ function rSto(){const cat=catalogo(),st={};D.stock.forEach(s=>st[s.k]=s);const c
     const est=disp<0?`<span class="chip debe">Faltan ${N0.format(-disp)}</span>`:(s.minimo&&disp<=s.minimo?'<span class="chip warn">Producir</span>':(s.n?'<span class="chip ok">OK</span>':''));
     return head+`<tr><td>${esc(x.nombre.split(' · ').slice(1).join(' · ')||x.nombre)}${x.viejo?' <span class="sm">(ya no está en la web)</span>':''}</td><td><input inputmode="decimal" value="${s.n||''}" placeholder="0" onchange="stock('${k}','${esc(x.nombre)}',{n:this.value})"></td><td>${cm||'—'}</td><td class="${disp<0?'n':''}"><b>${N0.format(disp)}</b></td>
       <td><input inputmode="decimal" value="${s.minimo||''}" placeholder="—" onchange="stock('${k}','${esc(x.nombre)}',{n:${s.n||0},minimo:this.value})"></td><td><input inputmode="decimal" placeholder="+" onchange="stock('${k}','${esc(x.nombre)}',{n:this.value,sumar:1})"></td><td>${est}</td></tr>`}).join('')}
-async function stock(k,nombre,o){const n=Number(String(o.n).replace(',','.'));if(!isFinite(n)){toast('Número inválido',1);return}const b={k,nombre,n,sumar:o.sumar?1:0};if(o.minimo!=null)b.minimo=Number(String(o.minimo).replace(',','.'))||0;
-  try{await api('stock',b);toast(o.sumar?'Producción sumada':'Stock guardado');cargar()}catch(e){toast('No se pudo guardar',1)}}
+async function stock(k,nombre,o){const n=Number(String(o.n).replace(',','.'));if(!isFinite(n)){toast('Número inválido',1);return}const mi=o.minimo!=null?(Number(String(o.minimo).replace(',','.'))||0):null;const ahora=new Date().toISOString();
+  try{await sql(`INSERT INTO stock (k,nombre,n,minimo,actualizado) VALUES (?1,?2,${n},${mi==null?0:mi},?3) ON CONFLICT(k) DO UPDATE SET n=${o.sumar?'n+('+n+')':n}${mi==null?'':',minimo='+mi},nombre=COALESCE(NULLIF(?2,''),nombre),actualizado=?3`,[k,nombre||'',ahora]);
+    toast(o.sumar?'Producción sumada':'Stock guardado');await cargar()}catch(e){toast('No se pudo guardar',1)}}
 
 /* ── Cobros ── */
 function setMes(m){MES=m;rCob()}
@@ -163,11 +196,40 @@ function rCob(){const ms=[...new Set(D.pedidos.map(p=>local(p.creado).slice(0,7)
   const deb=D.pedidos.filter(p=>p.estado==='entregado'&&!p.pagado).sort((a,b)=>a.creado.localeCompare(b.creado));
   $('tDeb').innerHTML=`<tr><th>Pedido</th><th>Cliente</th><th>Entregado</th><th>Monto</th><th></th></tr>`+(deb.length?deb.map(p=>`<tr><td>#${esc(p.codigo)}</td><td style="text-align:left">${esc(p.nombre||'—')}</td><td>${fdia(local(p.entregado||p.creado))}</td><td><b>${$$(cobro(p))}</b></td><td><select onchange="upd('${p.codigo}',{medio:this.value,pagado:true})"><option value="">Marcar cobrado…</option>${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></td></tr>`).join(''):'<tr><td class="vacio" colspan="5">Nadie debe nada.</td></tr>')}
 
+
+/* ── Pegar el mensaje de WhatsApp ── */
+let LEIDO=null;
+const nPrecio=t=>{const m=String(t||'').match(/\$\s*([\d.]+(?:,\d+)?)/);return m?Number(m[1].replace(/\./g,'').replace(',','.')):null};
+function leerMezcla(t){const m={};String(t||'').split(',').forEach(x=>{const r=x.trim().match(/^(\d+)\s+(.+)$/);if(r)m[r[2]]=(m[r[2]]||0)+parseInt(r[1],10)});return m}
+function leerWhatsApp(txt){const L=String(txt||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);const items=[];let codigo='',nombre='',telefono='',entrega='retiro',retiro='',direccion='',nota='',total=null;
+  L.forEach(l=>{let m;
+    if(m=l.match(/Pedido\s*N[°ºo]\.?\s*([A-Z0-9-]{4,20})/i))codigo=m[1].toUpperCase();
+    else if(m=l.match(/^[•\-*·]\s*(\d+)\s*[×x]\s*(.+?)\s*\((.*)\)\s*:\s*(.+)$/)){const cant=+m[1],prodN=m[2].trim(),det=m[3],sub=nPrecio(m[4]);
+      const prod=PRODUCTOS.find(p=>p.nombre.toLowerCase()===prodN.toLowerCase())||PRODUCTOS.find(p=>prodN.toLowerCase().includes(p.nombre.toLowerCase().split(' ')[0]));
+      const i=det.indexOf(', ');let opcion=i<0?det:det.slice(0,i),sabor=i<0?'':det.slice(i+2);const o=prod&&prod.opciones.find(x=>x.nombre===opcion);
+      const it={id:prod?prod.id:prodN.toLowerCase().replace(/\W+/g,'-'),producto:prod?prod.nombre:prodN,opcion,sabor,cantidad:cant,precio:sub!=null&&cant?Math.round(sub/cant):null};
+      if(o&&(o.armar||o.suelto))it.mezcla=leerMezcla(sabor);items.push(it)}
+    else if(m=l.match(/^\*?Total[^:]*:\s*(.+?)\*?$/i))total=nPrecio(m[1]);
+    else if(m=l.match(/^Nombre:\s*(.+)$/i))nombre=m[1];
+    else if(m=l.match(/^Tel[ée]fono:\s*(.+)$/i))telefono=m[1];
+    else if(m=l.match(/^Entrega:\s*(.+)$/i)){const e=m[1];if(/env[ií]o/i.test(e)){entrega='envio';const d=e.match(/\sa\s(.+)$/);direccion=d&&!/te paso/.test(e)?d[1]:''}else{entrega='retiro';retiro=e.replace(/^Retiro en\s*/i,'')}}
+    else if(m=l.match(/^Comentarios:\s*(.+)$/i))nota=m[1]});
+  return {codigo,items,nombre,telefono,entrega,retiro,direccion,nota,total}}
+function rPegar(){$('pegar').innerHTML=`<h3>Pegá el mensaje de WhatsApp</h3><p class="sm">Copiá el mensaje que mandó el cliente desde la web (empieza con "¡Hola COPLA!") y pegalo acá: se cargan solos el número de pedido, los productos, el total, el nombre y la entrega.</p>
+  <textarea id="wa" rows="6" style="width:100%" placeholder="¡Hola COPLA! 👋 Quiero hacer este pedido:\nPedido N° W7K2QX\n• 1 × Empanadas (Docena, 6 Carne, 6 Soja): $ 12.000 …" oninput="previa()"></textarea><div id="waPrev"></div>`;previa()}
+function previa(){const t=$('wa').value;if(!t.trim()){$('waPrev').innerHTML='';LEIDO=null;return}const r=leerWhatsApp(t);LEIDO=r;
+  if(!r.items.length){$('waPrev').innerHTML='<p class="n">No encontré productos en el mensaje. Si llegó escrito a mano, cargalo abajo.</p>';return}
+  const ya=r.codigo&&D.pedidos.some(p=>refWeb(p)===r.codigo);const suma=r.items.reduce((s,it)=>s+(it.precio||0)*it.cantidad,0);
+  $('waPrev').innerHTML=`<div class="ped nuevo" style="margin-top:10px"><div class="h"><div><span class="cod">${r.codigo?'Web '+esc(r.codigo):'Nuevo pedido'}</span> <span class="sm">(se numera al guardar)</span><div class="cli">${esc(r.nombre||'Sin nombre')}</div><div class="sm">${r.entrega==='envio'?'Envío'+(r.direccion?': '+esc(r.direccion):''):'Retiro'+(r.retiro?' en '+esc(r.retiro):'')}${r.telefono?' · '+esc(r.telefono):''}</div></div><div class="tot">${$$(r.total!=null?r.total:suma)}</div></div>
+  <ul class="items">${r.items.map(it=>`<li><span>${itemTxt(it)}</span><span>${it.precio?$$(it.precio*it.cantidad):'a confirmar'}</span></li>`).join('')}</ul>${r.nota?`<div class="sm">💬 ${esc(r.nota)}</div>`:''}
+  ${ya?'<p class="n">Este pedido ya está cargado.</p>':`<div class="fila"><label>Fecha de entrega <input type="date" id="waF"></label><button class="btn big" onclick="guardarPegado()">Guardar pedido</button></div>`}</div>`}
+async function guardarPegado(){const r=LEIDO;if(!r||!r.items.length)return;if(await guardarPedido({codigo:r.codigo||undefined,origen:'web',estado:'nuevo',items:r.items,nombre:r.nombre,telefono:r.telefono,entrega:r.entrega,retiro:r.retiro,direccion:r.direccion,nota:r.nota,total:r.total!=null?r.total:undefined,fecha_entrega:$('waF').value}))$('wa').value=''}
+
 /* ── Pedido a mano ── */
 let NL=[{p:0,o:0,s:'',q:1,mez:{}}];
 function precioDe(p,o,mez){if(o.suelto){const doc=p.opciones.find(x=>x.armar===12),med=p.opciones.find(x=>x.armar===6);let s=0,u=0;for(const [g,n] of Object.entries(mez||{})){const d=p.preciosDocena?p.preciosDocena[g]:(doc&&doc.precio);if(!(d>0))return null;s+=n*d/12;u+=n}if(!u)return null;const r=u%12;if(r&&r<=6){const rec=p.preciosDocena?(p.recargoMedia||0):Math.max(0,((med&&med.precio)||0)-((doc&&doc.precio)||0)/2);s+=rec}return Math.round(s/10)*10}
   if(!p.preciosDocena)return o.precio>0?o.precio:null;let s=0,u=0;for(const [g,n] of Object.entries(mez||{})){const d=p.preciosDocena[g];if(!(d>0))return null;s+=n*d/12;u+=n}if(!u)return null;if(o.armar===6)s+=p.recargoMedia||0;return Math.round(s/10)*10}
-function rNue(){const vend=PRODUCTOS;$('nuevo').innerHTML=`<h3>Cargar un pedido que llegó por WhatsApp, teléfono o en persona</h3>
+function rNue(){const vend=PRODUCTOS;$('nuevo').innerHTML=`<h3>O cargalo a mano (si llegó escrito, por teléfono o en persona)</h3>
   <div class="form"><label>Cliente<input id="nNom"></label><label>Teléfono<input id="nTel" inputmode="tel" placeholder="3624…"></label>
   <label>Entrega<select id="nEnt"><option value="retiro">Retiro</option><option value="envio">Envío</option></select></label><label>Dónde / dirección<input id="nDir" placeholder="Punto Perón, Ameghino o dirección"></label>
   <label>Fecha de entrega<input type="date" id="nFec"></label><label>Cobro<select id="nMed"><option value="">Todavía no pagó</option>${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></label></div>
@@ -186,10 +248,150 @@ function pintarLineas(){$('nLin').innerHTML=NL.map((l,j)=>{const p=PRODUCTOS[l.p
 async function guardarManual(){const items=[];for(const l of NL){const p=PRODUCTOS[l.p],o=p.opciones[l.o];const t=Object.values(l.mez).reduce((a,b)=>a+b,0);if(o.armar&&t!==o.armar){toast(`${p.nombre}: repartí ${o.armar} por gusto`,1);return}if(o.suelto){if(!t){toast(`${p.nombre}: poné cuántas unidades de cada gusto`,1);return}l.q=1}
   const mez={};Object.entries(l.mez).forEach(([g,n])=>{if(n)mez[g]=n});items.push({id:p.id,producto:p.nombre,opcion:o.nombre,sabor:(o.armar||o.suelto)?Object.entries(mez).map(([g,n])=>n+' '+g).join(', '):l.s,mezcla:(o.armar||o.suelto)?mez:undefined,cantidad:l.q,precio:precioDe(p,o,mez)})}
   const ent=$('nEnt').value,dir=$('nDir').value.trim(),med=$('nMed').value;
-  try{const r=await api('pedido',{items,nombre:$('nNom').value.trim(),telefono:$('nTel').value.trim(),entrega:ent,retiro:ent==='retiro'?dir:'',direccion:ent==='envio'?dir:'',fecha_entrega:$('nFec').value,nota:$('nNota').value.trim(),medio:med,pagado:!!med});
-    toast('Pedido #'+r.codigo+' guardado');NL=[{p:0,o:0,s:'',q:1,mez:{}}];await cargar();document.querySelector('nav button[data-v="ped"]').click()}catch(e){toast('No se pudo guardar',1)}}
+  guardarPedido({items,origen:'manual',nombre:$('nNom').value.trim(),telefono:$('nTel').value.trim(),entrega:ent,retiro:ent==='retiro'?dir:'',direccion:ent==='envio'?dir:'',fecha_entrega:$('nFec').value,nota:$('nNota').value.trim(),medio:med,pagado:med?1:0,estado:'confirmado'}).then(ok=>{if(ok){NL=[{p:0,o:0,s:'',q:1,mez:{}}];rNue()}})}
+/* Numeración de pedidos: correlativa desde el 100. El código que trae el mensaje de la web (W…) queda como referencia. */
+/* Teléfono en formato WhatsApp Argentina: +549 + característica + número (sin 0 ni 15) */
+function telAR(t){let d=String(t||'').replace(/\D/g,'');if(!d)return '';d=d.replace(/^00/,'');if(d.startsWith('549'))d=d.slice(3);else if(d.startsWith('54'))d=d.slice(2);d=d.replace(/^0/,'');
+  if(d.length===12)for(const i of [3,2,4])if(d.substr(i,2)==='15'){d=d.slice(0,i)+d.slice(i+2);break}return '+549'+d}
+const refWeb=p=>{const m=String(p.notas_internas||'').match(/Pedido web (W[A-Z0-9]{4,})/);return m?m[1]:''};
+async function proximoNumero(){const r=await sql(`SELECT MAX(CAST(codigo AS INTEGER)) AS m FROM pedidos WHERE codigo GLOB '[0-9]*'`);const m=N(r[0]&&r[0].m);return Math.max(99,m)+1}
+async function guardarPedido(o){const ref=(o.codigo||'').toUpperCase();if(ref&&D.pedidos.some(p=>refWeb(p)===ref)){toast('Ese pedido ya está cargado (web '+ref+')',1);return false}
+  const total=o.total!=null?N(o.total):o.items.reduce((s,it)=>s+(it.precio||0)*it.cantidad,0),faltan=o.items.some(it=>!it.precio)?1:0,ahora=new Date().toISOString();
+  const notas=ref?'Pedido web '+ref:'';
+  for(let intento=0;intento<3;intento++){let codigo;
+    try{codigo=String(await proximoNumero());
+      await sql(`INSERT INTO pedidos (codigo,creado,origen,nombre,telefono,entrega,retiro,direccion,nota,items,total,faltan,estado,fecha_entrega,medio,pagado,notas_internas,actualizado) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,${total},${faltan},?11,NULLIF(?12,''),?13,${o.pagado?1:0},?14,?2)`,
+        [codigo,ahora,o.origen||'manual',o.nombre||'',telAR(o.telefono),o.entrega==='envio'?'envio':'retiro',o.retiro||'',o.direccion||'',o.nota||'',JSON.stringify(o.items),o.estado||'confirmado',o.fecha_entrega||'',o.medio||'',notas]);
+      toast('Pedido #'+codigo+' cargado');await cargar();document.querySelector('nav button[data-v="ped"]').click();return true}
+    catch(e){if(intento===2){toast('No se pudo guardar',1);return false}}}}
 
-cargar();
+/* ── Gastos: reposición de insumos, movilidad y demás ── */
+const CATG=['Reposición de insumos','Movilidad / flete','Packaging y descartables','Servicios: luz','Servicios: gas','Limpieza','Equipamiento','Otros'];
+const QUIEN=['Caja COPLA','Agustina','Berenice','Natan'];
+let GMES='';
+function rGasForm(){if($('gF'))return;$('gasForm').innerHTML=`<h3>Cargar un gasto</h3><div class="form"><label>Fecha<input type="date" id="gF" value="${hoyISO()}"></label>
+  <label>Categoría<select id="gC">${CATG.map(c=>`<option>${c}</option>`).join('')}</select></label>
+  <label>Detalle<input id="gD" placeholder="Ej.: cebolla y morrón en El Nene / nafta para buscar pedido"></label>
+  <label>Monto<input id="gM" inputmode="decimal" placeholder="$"></label>
+  <label>¿Quién pagó?<select id="gP">${QUIEN.map(q=>`<option>${q}</option>`).join('')}</select></label>
+  <label>Medio<select id="gMe">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></label></div>
+  <p class="sm">Si lo pagó una de ustedes de su bolsillo, queda en <b>A reintegrar</b> hasta que la caja se lo devuelva.</p><button class="btn big" onclick="guardarGasto()">Guardar gasto</button>`}
+const numAR=v=>{v=String(v||'').trim().replace(/[$\s]/g,'');if(!v)return NaN;if(v.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'').replace(',','.');return Number(v)};
+async function guardarGasto(){const f=$('gF').value,m=numAR($('gM').value),c=$('gC').value,p=$('gP').value;if(!f){toast('Falta la fecha',1);return}if(!(m>0)){toast('Falta el monto',1);return}
+  try{await sql(`INSERT INTO gastos (fecha,categoria,detalle,monto,pago,medio,reintegrado,creado) VALUES (?1,?2,?3,${m},?4,?5,${p==='Caja COPLA'?1:0},?6)`,[f,c,$('gD').value.trim(),p,$('gMe').value,new Date().toISOString()]);
+    $('gD').value='';$('gM').value='';GMES=f.slice(0,7);toast('Gasto guardado: '+$$(m));await cargar();rGas()}catch(e){toast('No se pudo guardar',1)}}
+async function reintegrar(id,v){try{await sql(`UPDATE gastos SET reintegrado=${v?1:0} WHERE id=${N(id)}`);toast(v?'Marcado como reintegrado':'Vuelve a A reintegrar');await cargar();rGas()}catch(e){toast('No se pudo guardar',1)}}
+async function borrarGasto(id,b){if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='✕'},3000);return}try{await sql(`DELETE FROM gastos WHERE id=${N(id)}`);toast('Gasto borrado');await cargar();rGas()}catch(e){toast('No se pudo borrar',1)}}
+const GCOL={fecha:'t',categoria:'t',detalle:'t',pago:'t',medio:'t',monto:'n'};
+async function updGasto(id,k,v){if(!GCOL[k])return;if(k==='monto'){v=numAR(v);if(!(v>0)){toast('Monto inválido',1);rGas();return}}if(k==='fecha'&&!v){toast('Falta la fecha',1);rGas();return}
+  try{const extra=k==='pago'?`,reintegrado=${v==='Caja COPLA'?1:0}`:'';if(GCOL[k]==='n')await sql(`UPDATE gastos SET monto=${v}${extra} WHERE id=${N(id)}`);else await sql(`UPDATE gastos SET ${k}=?1${extra} WHERE id=${N(id)}`,[String(v).trim()]);
+    toast(k==='fecha'&&!String(v).startsWith(GMES)?'Fecha cambiada: el gasto pasó a '+String(v).slice(5,7)+'/'+String(v).slice(0,4):'Gasto corregido');await cargar();rGas()}catch(e){toast('No se pudo guardar',1)}}
+function setGMes(m){GMES=m;rGas()}
+function rGas(){rGasForm();const G=D.gastos;if(!GMES)GMES=hoyISO().slice(0,7);const ms=[...new Set(G.map(g=>g.fecha.slice(0,7)).concat([hoyISO().slice(0,7)]))].sort().reverse();
+  $('gasBar').innerHTML=ms.slice(0,8).map(m=>`<button class="pill${m===GMES?' on':''}" onclick="setGMes('${m}')">${m.slice(5)}/${m.slice(0,4)}</button>`).join('');
+  const v=G.filter(g=>g.fecha.startsWith(GMES)),tot=v.reduce((s,g)=>s+g.monto,0),sum=c=>v.filter(g=>g.categoria===c).reduce((s,g)=>s+g.monto,0);
+  const cob=D.pedidos.filter(p=>p.estado!=='cancelado'&&p.pagado&&local(p.creado).startsWith(GMES)).reduce((s,p)=>s+cobro(p),0);
+  const deu=G.filter(g=>g.pago!=='Caja COPLA'&&!g.reintegrado),porQ={};deu.forEach(g=>{porQ[g.pago]=(porQ[g.pago]||0)+g.monto});
+  $('gasKpi').innerHTML=[['n','Gastos del mes',$$(tot),v.length+' gastos'],['','Insumos',$$(sum('Reposición de insumos')),'reposición'],['c','Movilidad',$$(sum('Movilidad / flete')),'fletes y viajes'],['e','Cobrado − gastos',$$(cob-tot),'cobrado '+$$(cob)],['n','A reintegrar',$$(deu.reduce((s,g)=>s+g.monto,0)),Object.keys(porQ).map(q=>q+' '+$$(porQ[q])).join(' · ')||'nada pendiente']]
+    .map(([c,l,x,s])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${x}</div><div class="s">${esc(s)}</div></div>`).join('');
+  const cats=CATG.concat([...new Set(v.map(g=>g.categoria))].filter(c=>!CATG.includes(c))).filter(c=>sum(c)>0);
+  $('tGasCat').innerHTML=`<tr><th>Categoría</th><th>Gastos</th><th>Monto</th><th>%</th></tr>`+(cats.length?cats.map(c=>`<tr><td>${esc(c)}</td><td>${v.filter(g=>g.categoria===c).length}</td><td><b>${$$(sum(c))}</b></td><td>${tot?N0.format(sum(c)/tot*100)+'%':'—'}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td>${v.length}</td><td><b>${$$(tot)}</b></td><td>100%</td></tr>`:'<tr><td class="vacio" colspan="4">Sin gastos este mes.</td></tr>');
+  $('tGas').innerHTML=`<tr><th>Fecha</th><th>Categoría</th><th>Detalle</th><th>Pagó</th><th>Monto</th><th></th></tr>`+(v.length?v.map(g=>{const id=N(g.id),sel=(k,ops,val)=>`<select onchange="updGasto(${id},'${k}',this.value)">${ops.concat(ops.includes(val)||!val?[]:[val]).map(o=>`<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;return `<tr><td><input type="date" style="width:140px" value="${esc(g.fecha)}" onchange="updGasto(${id},'fecha',this.value)"></td><td style="text-align:left">${sel('categoria',CATG,g.categoria)}</td><td style="text-align:left"><input style="width:100%;min-width:160px;text-align:left" value="${esc(g.detalle||'')}" placeholder="—" onchange="updGasto(${id},'detalle',this.value)"></td><td>${sel('pago',QUIEN,g.pago)} ${sel('medio',MEDIOS,g.medio)}${g.pago&&g.pago!=='Caja COPLA'?`<br><label class="sm"><input type="checkbox" ${g.reintegrado?'checked':''} onchange="reintegrar(${id},this.checked)"> reintegrado</label>`:''}</td><td><input inputmode="decimal" style="width:100px" value="${N0.format(g.monto)}" onchange="updGasto(${id},'monto',this.value)"></td><td><button class="btn dan" style="padding:4px 10px" onclick="borrarGasto(${id},this)">✕</button></td></tr>`}).join(''):'<tr><td class="vacio" colspan="6">Sin gastos este mes.</td></tr>')}
+
+/* ── Deudas: cuotas (Franco, Salvatore) y cuenta corriente (Nathan) ── */
+const MESN=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const fmes=m=>MESN[+m.slice(5,7)-1]+' '+m.slice(2,4);
+function saldoDe(id){const ms=D.dmov.filter(m=>m.deuda===id);let s=0;ms.forEach(m=>{if(m.tipo==='cuota'){if(!m.pagado)s+=m.monto}else if(m.tipo==='cargo')s+=m.monto;else s-=m.monto});return s}
+const esCuotas=id=>D.dmov.some(m=>m.deuda===id&&m.tipo==='cuota');
+async function dmUpd(id,k,v){if(!['fecha','monto','detalle','pagado','categoria'].includes(k))return;try{
+  if(k==='monto'){v=numAR(v);if(!(v>0)){toast('Monto inválido',1);rDeu();return}await sql(`UPDATE deuda_mov SET monto=${v} WHERE id=${N(id)}`)}
+  else if(k==='pagado')await sql(`UPDATE deuda_mov SET pagado=${v?1:0},fpago=?1 WHERE id=${N(id)}`,[v?hoyISO():'']);
+  else await sql(`UPDATE deuda_mov SET ${k}=?1 WHERE id=${N(id)}`,[String(v).trim()]);
+  toast(k==='pagado'?(v?'Cuota marcada como pagada':'Cuota vuelve a pendiente'):'Guardado');await cargar();rDeu()}catch(e){toast('No se pudo guardar',1)}}
+async function dmBorrar(id,b){if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='✕'},3000);return}try{await sql(`DELETE FROM deuda_mov WHERE id=${N(id)}`);toast('Borrado');await cargar();rDeu()}catch(e){toast('No se pudo borrar',1)}}
+async function dmNuevo(deuda,tipo,pre){const f=$(pre+'F').value,m=numAR($(pre+'M').value),c=tipo==='cargo'?$(pre+'C').value:(tipo==='pago'?'Pago':'Productos retirados'),d=$(pre+'D')?$(pre+'D').value.trim():'';
+  if(!f){toast('Falta la fecha',1);return}if(!(m>0)){toast('Falta el monto',1);return}
+  try{await sql(`INSERT INTO deuda_mov (deuda,fecha,tipo,categoria,detalle,monto,pagado) VALUES (?1,?2,?3,?4,?5,${m},0)`,[deuda,f,tipo,c,d]);toast('Cargado');await cargar();rDeu()}catch(e){toast('No se pudo guardar',1)}}
+function rDeu(){const DS=D.deudas,hoy=hoyISO(),mes=hoy.slice(0,7);if(!DS.length){$('deuKpi').innerHTML='';$('tDeuMes').innerHTML='<tr><td class="vacio">Todavía no hay deudas cargadas.</td></tr>';$('deuDet').innerHTML='';return}
+  const cu=D.dmov.filter(m=>m.tipo==='cuota'),pend=cu.filter(m=>!m.pagado),total=DS.reduce((s,d)=>s+saldoDe(d.id),0);
+  const venceMes=pend.filter(m=>m.fecha.slice(0,7)<=mes).reduce((s,m)=>s+m.monto,0),prox=pend.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha))[0],pagado=cu.filter(m=>m.pagado).reduce((s,m)=>s+m.monto,0);
+  const nom=id=>(DS.find(d=>d.id===id)||{}).nombre||id;
+  $('deuKpi').innerHTML=[['n','Deuda total',$$(total),'lo que falta pagar'],['c','Vence este mes',$$(venceMes),venceMes?'incluye lo atrasado':'nada este mes'],['','Próximo vencimiento',prox?$$(prox.monto):'—',prox?fdia(prox.fecha)+' · '+nom(prox.deuda):''],['e','Cuotas pagadas',$$(pagado),cu.filter(m=>m.pagado).length+' de '+cu.length+' cuotas']]
+    .map(([c,l,x,s])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${x}</div><div class="s">${esc(s)}</div></div>`).join('');
+  let ms=[...new Set(cu.map(m=>m.fecha.slice(0,7)).concat(D.dmov.filter(m=>m.tipo==='pago').map(m=>m.fecha.slice(0,7))))].filter(m=>m>='2027-01').sort();if(!ms.length)ms=['2027-01'];
+  const cel=(id,m)=>{if(esCuotas(id)){const c=cu.filter(x=>x.deuda===id&&x.fecha.startsWith(m));if(!c.length)return '<td class="sm">—</td>';const s=c.reduce((a,x)=>a+x.monto,0),ok=c.every(x=>x.pagado);return `<td${ok?' class="okc"':''}>${ok?'✓ ':''}${$$(s)}</td>`}
+    const p=D.dmov.filter(x=>x.deuda===id&&x.tipo==='pago'&&x.fecha.startsWith(m)).reduce((a,x)=>a+x.monto,0);return p?`<td class="okc">✓ ${$$(p)}</td>`:'<td class="sm">—</td>'};
+  $('tDeuMes').innerHTML=`<tr><th>Deuda</th><th>Saldo hoy</th>${ms.map(m=>`<th>${fmes(m)}</th>`).join('')}</tr>`+DS.map(d=>`<tr><td><b>${esc(d.nombre)}</b>${esCuotas(d.id)?'':'<br><span class="sm">sin plan de cuotas</span>'}</td><td><b>${$$(saldoDe(d.id))}</b></td>${ms.map(m=>cel(d.id,m)).join('')}</tr>`).join('')+
+    `<tr><td><b>Total del mes</b></td><td><b>${$$(total)}</b></td>${ms.map(m=>`<td><b>${$$(cu.filter(x=>x.fecha.startsWith(m)).reduce((a,x)=>a+x.monto,0))}</b></td>`).join('')}</tr>`;
+  $('deuDet').innerHTML=DS.map(d=>{const mv=D.dmov.filter(m=>m.deuda===d.id),sal=saldoDe(d.id);
+    if(esCuotas(d.id))return `<div class="panel"><h3>${esc(d.nombre)} · falta pagar ${$$(sal)}</h3><p class="sm">${esc(d.detalle||'')}</p><div class="tw"><table><tr><th>Vence</th><th>Detalle</th><th>Cuota</th><th>Pagada</th><th></th></tr>${mv.filter(m=>m.tipo==='cuota').map(m=>`<tr><td><input type="date" style="width:140px" value="${esc(m.fecha)}" onchange="dmUpd(${N(m.id)},'fecha',this.value)"></td><td style="text-align:left">${esc(m.detalle||'')}</td><td><input inputmode="decimal" style="width:110px" value="${N0.format(m.monto)}" onchange="dmUpd(${N(m.id)},'monto',this.value)"></td><td><label class="sm"><input type="checkbox" ${m.pagado?'checked':''} onchange="dmUpd(${N(m.id)},'pagado',this.checked)"> ${m.pagado?'pagada'+(m.fpago?' el '+fdia(m.fpago):''):'pendiente'}</label></td><td><button class="btn dan" style="padding:4px 10px" onclick="dmBorrar(${N(m.id)},this)">✕</button></td></tr>`).join('')}</table></div></div>`;
+    const car=mv.filter(m=>m.tipo==='cargo'),cre=mv.filter(m=>m.tipo==='credito'),pag=mv.filter(m=>m.tipo==='pago'),sum=a=>a.reduce((s,m)=>s+m.monto,0);
+    const cats=[...new Set(CATG.concat(car.map(m=>m.categoria)))].filter(c=>car.some(m=>m.categoria===c));
+    const fila=m=>`<tr><td>${fdia(m.fecha)}</td><td style="text-align:left">${esc(m.detalle||'—')}</td><td>${$$(m.monto)}</td><td><button class="btn dan" style="padding:4px 10px" onclick="dmBorrar(${N(m.id)},this)">✕</button></td></tr>`;
+    const p='n'+d.id;
+    return `<div class="panel"><h3>${esc(d.nombre)} · COPLA le debe ${$$(sal)}</h3><p class="sm">${esc(d.detalle||'')}</p>
+    <div class="tw"><table><tr><th>Concepto</th><th>Monto</th></tr>${cats.map(c=>`<tr><td>Pagó ${esc(c.toLowerCase())}</td><td>${$$(sum(car.filter(m=>m.categoria===c)))}</td></tr>`).join('')}
+    <tr><td><b>Total de gastos que pagó</b></td><td><b>${$$(sum(car))}</b></td></tr>${[...new Set(cre.map(m=>m.categoria))].map(c=>`<tr><td>Menos ${esc(String(c).toLowerCase())}</td><td class="n">− ${$$(sum(cre.filter(m=>m.categoria===c)))}</td></tr>`).join('')}
+    ${pag.length?`<tr><td>Menos pagos que ya le hizo COPLA</td><td class="n">− ${$$(sum(pag))}</td></tr>`:''}<tr class="sec"><td>Saldo a favor de ${esc(d.nombre)}</td><td>${$$(sal)}</td></tr></table></div>
+    ${cats.map(c=>{const a=car.filter(m=>m.categoria===c);return `<details class="panel" style="background:#fffaf2;margin:10px 0 0"><summary><b>${esc(c)}</b> · ${a.length} gastos · ${$$(sum(a))}</summary><div class="tw"><table><tr><th>Fecha</th><th>Detalle</th><th>Monto</th><th></th></tr>${a.map(fila).join('')}</table></div></details>`}).join('')}
+    ${[[cre,'Lo que se descuenta (préstamo y productos retirados)'],[pag,'Pagos que COPLA ya le hizo']].filter(x=>x[0].length).map(([a,t])=>`<details class="panel" style="background:#fffaf2;margin:10px 0 0"><summary><b>${t}</b> · ${$$(sum(a))}</summary><div class="tw"><table><tr><th>Fecha</th><th>Detalle</th><th>Monto</th><th></th></tr>${a.map(fila).join('')}</table></div></details>`).join('')}
+    <div class="dform" style="margin-top:14px"><h3>Cargar en la cuenta de ${esc(d.nombre)}</h3><div class="form"><label>Fecha<input type="date" id="${p}F" value="${hoy}"></label><label>Qué es<select id="${p}T" onchange="$('${p}CW').hidden=this.value!=='cargo'"><option value="pago">COPLA le pagó</option><option value="cargo">Pagó un gasto de COPLA</option><option value="credito">Retiró productos</option></select></label>
+    <label id="${p}CW" hidden>Categoría<select id="${p}C">${CATG.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Detalle<input id="${p}D"></label><label>Monto<input id="${p}M" inputmode="decimal"></label></div>
+    <button class="btn big" onclick="dmNuevo('${d.id}',$('${p}T').value,'${p}')">Guardar</button></div></div>`}).join('')}
+
+/* ── Cuenta corriente de Berenice y Agustina: retiros (almuerzo, necesidades) y devoluciones ── */
+const PERS=['Berenice','Agustina'],CTIP={retiro:'Retiró plata',producto:'Retiró productos',devolucion:'Devolvió'},CCON=['Almuerzo','Necesidad personal','Otro'];
+let CMES='';
+const sgn=c=>c.tipo==='devolucion'?-c.monto:c.monto;
+function rCtaForm(){if($('cF'))return;$('ctaForm').innerHTML=`<h3>Cargar un movimiento</h3><div class="form"><label>Fecha<input type="date" id="cF" value="${hoyISO()}"></label>
+  <label>Quién<select id="cP">${PERS.map(q=>`<option>${q}</option>`).join('')}</select></label>
+  <label>Qué fue<select id="cT" onchange="$('cLinW').hidden=this.value!=='producto';pintarCL()">${Object.entries(CTIP).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+  <label>Para qué<select id="cC">${CCON.map(c=>`<option>${c}</option>`).join('')}</select></label>
+  <label>Detalle<input id="cD" placeholder="Ej.: almuerzo del sábado / 1 docena de carne"></label>
+  <label>Monto<input id="cM" inputmode="decimal" placeholder="$"></label>
+  <label>Medio<select id="cMe">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></label></div>
+  <div id="cLinW" hidden style="margin-top:12px"><div id="cLin"></div><div class="fila"><button class="btn sec" onclick="CL.push({p:0,o:0,s:'',q:1,mez:{}});pintarCL()">+ Otro producto</button><b id="cTot"></b></div></div>
+  <p class="sm">Si retiran productos, elegí cuáles: se descuentan del stock y, si dejás el monto vacío, se calcula solo a precio de venta. Lo que devuelven a la caja se carga como <b>Devolvió</b> y baja el saldo.</p><button class="btn big" onclick="guardarCta()">Guardar</button>`;pintarCL()}
+let CL=[{p:0,o:0,s:'',q:1,mez:{}}];
+function armarItems(L){const items=[];for(const l of L){const p=PRODUCTOS[l.p],o=p.opciones[l.o];const t=Object.values(l.mez).reduce((a,b)=>a+b,0);if(o.armar&&t!==o.armar)return {err:`${p.nombre}: repartí ${o.armar} por gusto`};let q=l.q;if(o.suelto){if(!t)return {err:`${p.nombre}: poné cuántas unidades de cada gusto`};q=1}
+  const mez={};Object.entries(l.mez).forEach(([g,n])=>{if(n)mez[g]=n});items.push({id:p.id,producto:p.nombre,opcion:o.nombre,sabor:(o.armar||o.suelto)?Object.entries(mez).map(([g,n])=>n+' '+g).join(', '):l.s,mezcla:(o.armar||o.suelto)?mez:undefined,cantidad:q,precio:precioDe(p,o,mez)})}return {items}}
+function pintarCL(){const box=$('cLin');if(!box)return;box.innerHTML=CL.map((l,j)=>{const p=PRODUCTOS[l.p],o=p.opciones[l.o]||p.opciones[0],pronto=p.saboresPronto||[];const sab=(o.sabores||p.sabores||[]).filter(s=>!pronto.includes(s));
+  const mezc=(o.armar||o.suelto)?`<div class="fila" style="margin-top:6px">${sab.map(s=>`<label>${esc(s)} <input inputmode="numeric" style="width:52px" value="${l.mez[s]||''}" onchange="CL[${j}].mez['${esc(s)}']=Math.max(0,parseInt(this.value)||0);pintarCL()"></label>`).join('')}<span class="sm">${Object.values(l.mez).reduce((a,b)=>a+b,0)} ${o.suelto?'unidades':'de '+o.armar}</span></div>`:'';
+  const pr=precioDe(p,o,l.mez);return `<div class="panel" style="background:#fffaf2;margin-bottom:8px"><div class="fila"><select onchange="CL[${j}]={p:+this.value,o:0,s:'',q:1,mez:{}};pintarCL()">${PRODUCTOS.map((x,i)=>`<option value="${i}"${i===l.p?' selected':''}>${esc(x.nombre)}</option>`).join('')}</select>
+  <select onchange="CL[${j}].o=+this.value;CL[${j}].mez={};pintarCL()">${p.opciones.map((x,i)=>`<option value="${i}"${i===l.o?' selected':''}>${esc(x.nombre)}</option>`).join('')}</select>
+  ${!(o.armar||o.suelto)&&sab.length?`<select onchange="CL[${j}].s=this.value">${sab.map(s=>`<option${s===l.s?' selected':''}>${esc(s)}</option>`).join('')}</select>`:''}
+  ${o.suelto?'':`<label>${o.armar?'Bandejas':'Cantidad'} <input inputmode="numeric" style="width:60px" value="${l.q}" onchange="CL[${j}].q=Math.max(1,parseInt(this.value)||1);pintarCL()"></label>`}
+  <b>${pr?$$(pr*(o.suelto?1:l.q)):'sin precio'}</b><span style="flex:1"></span>${CL.length>1?`<button class="btn dan" onclick="CL.splice(${j},1);pintarCL()">Quitar</button>`:''}</div>${mezc}</div>`}).join('');
+  CL.forEach(l=>{const p=PRODUCTOS[l.p],o=p.opciones[l.o];if(!o.armar&&!o.suelto&&!l.s){const sab=(o.sabores||p.sabores||[]).filter(s=>!(p.saboresPronto||[]).includes(s));l.s=sab[0]||''}});
+  $('cTot').textContent='Valor a precio de venta: '+$$(CL.reduce((s,l)=>{const p=PRODUCTOS[l.p],o=p.opciones[l.o];return s+(precioDe(p,o,l.mez)||0)*(o.suelto?1:l.q)},0))}
+async function guardarCta(){const f=$('cF').value,tipo=$('cT').value;let m=numAR($('cM').value),items=null,det=$('cD').value.trim();if(!f){toast('Falta la fecha',1);return}
+  if(tipo==='producto'){const r=armarItems(CL);if(r.err){toast(r.err,1);return}items=r.items;if(!(m>0))m=items.reduce((s,it)=>s+(it.precio||0)*it.cantidad,0);if(!det)det=items.map(it=>it.cantidad+' × '+[it.producto,it.opcion,it.sabor].filter(Boolean).join(' · ')).join(' / ')}
+  if(!(m>0)){toast('Falta el monto',1);return}
+  try{await sql(`INSERT INTO cta_cte (fecha,persona,tipo,concepto,detalle,monto,medio,creado,items) VALUES (?1,?2,?3,?4,?5,${m},?6,?7,?8)`,[f,$('cP').value,tipo,$('cC').value,det,$('cMe').value,new Date().toISOString(),items?JSON.stringify(items):'']);
+    if(items)await moverStock(items,-1);
+    $('cD').value='';$('cM').value='';CL=[{p:0,o:0,s:'',q:1,mez:{}}];pintarCL();CMES=f.slice(0,7);toast(items?'Guardado y descontado del stock: '+$$(m):'Guardado: '+$$(m));await cargar();rCta()}catch(e){toast('No se pudo guardar',1)}}
+const CCOL=['fecha','persona','tipo','concepto','detalle','medio','monto'];
+async function updCta(id,k,v){if(!CCOL.includes(k))return;try{
+  if(k==='monto'){v=numAR(v);if(!(v>0)){toast('Monto inválido',1);rCta();return}await sql(`UPDATE cta_cte SET monto=${v} WHERE id=${N(id)}`)}
+  else{if(k==='fecha'&&!v){toast('Falta la fecha',1);rCta();return}await sql(`UPDATE cta_cte SET ${k}=?1 WHERE id=${N(id)}`,[String(v).trim()])}
+  toast('Corregido');await cargar();rCta()}catch(e){toast('No se pudo guardar',1)}}
+async function borrarCta(id,b){if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='✕'},3000);return}try{const c=D.cta.find(x=>N(x.id)===N(id)),con=c&&c.items&&c.items.length;if(con)await moverStock(c.items,+1);await sql(`DELETE FROM cta_cte WHERE id=${N(id)}`);toast(con?'Borrado y devuelto al stock':'Borrado');await cargar();rCta()}catch(e){toast('No se pudo borrar',1)}}
+function setCMes(m){CMES=m;rCta()}
+function rCta(){rCtaForm();const C=D.cta;if(!CMES)CMES=hoyISO().slice(0,7);const ms=[...new Set(C.map(c=>c.fecha.slice(0,7)).concat([hoyISO().slice(0,7)]))].sort().reverse();
+  $('ctaBar').innerHTML=ms.slice(0,8).map(m=>`<button class="pill${m===CMES?' on':''}" onclick="setCMes('${m}')">${m.slice(5)}/${m.slice(0,4)}</button>`).join('');
+  const v=C.filter(c=>c.fecha.startsWith(CMES)),per=[...new Set(PERS.concat(C.map(c=>c.persona)))];
+  const s=(a,t)=>a.filter(c=>!t||c.tipo===t).reduce((x,c)=>x+(t?c.monto:sgn(c)),0),de=(a,p)=>a.filter(c=>c.persona===p);
+  $('ctaKpi').innerHTML=per.map(p=>['n','Saldo '+p,$$(s(de(C,p))),'este mes '+$$(s(de(v,p)))]).concat([['c','Retirado este mes',$$(s(v,'retiro')+s(v,'producto')),'plata y productos'],['e','Devuelto este mes',$$(s(v,'devolucion')),'a la caja']])
+    .map(([c,l,x,t])=>`<div class="kpi ${c}"><div class="l">${esc(l)}</div><div class="v">${x}</div><div class="s">${esc(t)}</div></div>`).join('');
+  $('tCtaRes').innerHTML=`<tr><th>Persona</th><th>Retiró plata</th><th>Retiró productos</th><th>Devolvió</th><th>Neto del mes</th><th>Saldo acumulado</th></tr>`+per.map(p=>{const a=de(v,p);return `<tr><td><b>${esc(p)}</b></td><td>${$$(s(a,'retiro'))}</td><td>${$$(s(a,'producto'))}</td><td>${$$(s(a,'devolucion'))}</td><td><b>${$$(s(a))}</b></td><td><b>${$$(s(de(C,p)))}</b></td></tr>`}).join('')+
+    `<tr><td><b>Total</b></td><td>${$$(s(v,'retiro'))}</td><td>${$$(s(v,'producto'))}</td><td>${$$(s(v,'devolucion'))}</td><td><b>${$$(s(v))}</b></td><td><b>${$$(s(C))}</b></td></tr>`;
+  const sel=(id,k,ops,val)=>`<select onchange="updCta(${id},'${k}',this.value)">${ops.map(([o,l])=>`<option value="${esc(o)}"${o===val?' selected':''}>${esc(l)}</option>`).join('')}</select>`,pares=a=>a.map(x=>[x,x]);
+  $('tCta').innerHTML=`<tr><th>Fecha</th><th>Quién</th><th>Qué fue</th><th>Para qué</th><th>Detalle</th><th>Monto</th><th></th></tr>`+(v.length?v.map(c=>{const id=N(c.id);return `<tr><td><input type="date" style="width:140px" value="${esc(c.fecha)}" onchange="updCta(${id},'fecha',this.value)"></td>
+    <td>${sel(id,'persona',pares(per),c.persona)}</td><td>${c.items&&c.items.length?'Retiró productos':sel(id,'tipo',Object.entries(CTIP),c.tipo)}</td><td>${sel(id,'concepto',pares(CCON.includes(c.concepto)||!c.concepto?CCON:CCON.concat([c.concepto])),c.concepto)}</td>
+    <td style="text-align:left"><input style="width:100%;min-width:150px;text-align:left" value="${esc(c.detalle||'')}" placeholder="—" onchange="updCta(${id},'detalle',this.value)">${c.items&&c.items.length?'<div class="sm">Descontado del stock. Si está mal, borralo (vuelve al stock) y cargalo de nuevo.</div>':''}</td>
+    <td><input inputmode="decimal" style="width:100px" class="${c.tipo==='devolucion'?'okc':''}" value="${N0.format(c.monto)}" onchange="updCta(${id},'monto',this.value)"></td><td><button class="btn dan" style="padding:4px 10px" onclick="borrarCta(${id},this)">✕</button></td></tr>`}).join(''):'<tr><td class="vacio" colspan="7">Sin movimientos este mes.</td></tr>')}
+
+conectar();
 </script>
 </body>
 </html>
